@@ -1,0 +1,191 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import type { Route } from "./+types/product.$slug";
+import { createApiClient } from "~/api/client";
+import { SiteLayout } from "~/components/SiteLayout";
+import { StockBadge } from "~/components/StockBadge";
+import { useCart } from "~/lib/cart";
+import { formatNairaFromKobo } from "~/lib/money";
+import sf from "~/styles/storefront.module.css";
+
+export function meta({ data }: Route.MetaArgs) {
+  if (!data?.product) {
+    return [{ title: "Product Not Found — Kwargana Biz Enterprise" }];
+  }
+  return [
+    { title: `${data.product.name} — Kwargana Biz Enterprise` },
+    {
+      name: "description",
+      content:
+        data.product.description ||
+        `Buy ${data.product.name} from Kwargana Biz Enterprise (${data.product.business_unit_name}).`,
+    },
+  ];
+}
+
+export async function loader({ params }: Route.LoaderArgs) {
+  const api = createApiClient();
+  const res = await api.GET("/api/v1/storefront/products/{slug}/", {
+    params: { path: { slug: params.slug } },
+  });
+  if (res.error || !res.data) {
+    throw new Response("Product not found", { status: 404 });
+  }
+  return { product: res.data };
+}
+
+export default function ProductDetail({ loaderData }: Route.ComponentProps) {
+  const { product } = loaderData;
+  const { addItem } = useCart();
+  const [selectedId, setSelectedId] = useState(product.variants[0]?.id ?? "");
+  const [qty, setQty] = useState(1);
+  const [addedMsg, setAddedMsg] = useState("");
+
+  const variant = product.variants.find((v) => v.id === selectedId) ?? product.variants[0];
+  const minWs = variant ? Number.parseFloat(variant.min_wholesale_qty) : 1;
+  const isWholesale = qty >= minWs;
+
+  const jsonLd = variant
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.name,
+        description: product.description,
+        sku: variant.sku,
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "NGN",
+          price: (variant.retail_price_kobo / 100).toFixed(2),
+          availability:
+            variant.stock_state === "out_of_stock"
+              ? "https://schema.org/OutOfStock"
+              : "https://schema.org/InStock",
+        },
+      }
+    : null;
+
+  function handleAddToCart() {
+    if (!variant) return;
+    addItem(
+      {
+        variantId: variant.id,
+        productName: product.name,
+        productSlug: product.slug,
+        sizeLabel: variant.size_label,
+        uomCode: variant.uom_code,
+        sku: variant.sku,
+        retailPriceKobo: variant.retail_price_kobo,
+        wholesalePriceKobo: variant.wholesale_price_kobo,
+        minWholesaleQty: minWs,
+      },
+      qty,
+    );
+    setAddedMsg(`Added ${qty} × ${product.name} (${variant.size_label || variant.sku}) to cart.`);
+  }
+
+  return (
+    <SiteLayout>
+      <div className={sf.container}>
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+        )}
+
+        <p>
+          <Link to="/shop">← Back to Shop</Link>
+        </p>
+
+        <article className={sf.panel}>
+          <span className={sf.muted}>
+            {product.business_unit_name} · {product.category_name}
+            {product.brand_name ? ` · ${product.brand_name}` : ""}
+          </span>
+          <h1 className={sf.pageTitle}>{product.name}</h1>
+          {product.colour && <p className={sf.muted}>Colour: {product.colour}</p>}
+          {product.description && <p>{product.description}</p>}
+
+          {variant && (
+            <>
+              <div style={{ margin: "1rem 0" }}>
+                <StockBadge state={variant.stock_state} />
+              </div>
+
+              <div>
+                <strong>Select Size / Pack:</strong>
+                <div className={sf.variantRow} role="radiogroup" aria-label="Product size">
+                  {product.variants.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={`${sf.variantPill} ${
+                        v.id === variant.id ? sf.variantPillActive : ""
+                      }`}
+                      onClick={() => {
+                        setSelectedId(v.id);
+                        setAddedMsg("");
+                      }}
+                    >
+                      {v.size_label || v.sku} — {formatNairaFromKobo(v.retail_price_kobo)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={sf.price}>
+                {formatNairaFromKobo(
+                  isWholesale ? variant.wholesale_price_kobo : variant.retail_price_kobo,
+                )}{" "}
+                <span style={{ fontSize: "0.9rem", fontWeight: 500 }}>
+                  ({isWholesale ? "Wholesale price applied" : "Retail price"})
+                </span>
+              </div>
+              <p className={sf.wholesaleHint}>
+                Wholesale price: {formatNairaFromKobo(variant.wholesale_price_kobo)} when ordering{" "}
+                {minWs}+ {variant.uom_code}
+              </p>
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: "0.75rem",
+                  alignItems: "flex-end",
+                  flexWrap: "wrap",
+                  marginTop: "1.25rem",
+                }}
+              >
+                <div className={sf.field} style={{ maxWidth: "120px" }}>
+                  <label htmlFor="qty-input">Quantity</label>
+                  <input
+                    id="qty-input"
+                    type="number"
+                    min={1}
+                    value={qty}
+                    onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className={sf.primaryBtn}
+                  disabled={variant.stock_state === "out_of_stock"}
+                  onClick={handleAddToCart}
+                >
+                  {variant.stock_state === "out_of_stock" ? "Out of Stock" : "Add to Cart"}
+                </button>
+                <Link to="/cart" className={sf.secondaryBtn}>
+                  View Cart
+                </Link>
+              </div>
+              {addedMsg && (
+                <p role="status" style={{ marginTop: "0.75rem", color: "var(--color-success)" }}>
+                  {addedMsg}
+                </p>
+              )}
+            </>
+          )}
+        </article>
+      </div>
+    </SiteLayout>
+  );
+}
