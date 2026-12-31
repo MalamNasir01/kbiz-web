@@ -1,0 +1,2123 @@
+openapi: 3.0.3
+info:
+  title: Kwargana Biz Enterprise API
+  version: 1.0.0
+  description: Single source of truth API for Kwargana Biz Enterprise storefront,
+    admin, and offline POS.
+paths:
+  /api/v1/audit-logs/:
+    get:
+      operationId: audit_logs_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: actor
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: business_unit_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - audit-logs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/audit-logs/{id}/:
+    get:
+      operationId: audit_logs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this audit log.
+        required: true
+      tags:
+      - audit-logs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /api/v1/auth/2fa/disable/:
+    post:
+      operationId: auth_2fa_disable_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorDisableRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TwoFactorDisableRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TwoFactorDisableRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusMessage'
+          description: ''
+  /api/v1/auth/2fa/enable/:
+    post:
+      operationId: auth_2fa_enable_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorEnableResponse'
+          description: ''
+  /api/v1/auth/2fa/setup/:
+    post:
+      operationId: auth_2fa_setup_create
+      tags:
+      - Auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorSetupResponse'
+          description: ''
+  /api/v1/auth/2fa/verify/:
+    post:
+      operationId: auth_2fa_verify_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /api/v1/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      tags:
+      - Auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusMessage'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - Auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusMessage'
+          description: ''
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - Auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+  /api/v1/auth/password-reset/confirm/:
+    post:
+      operationId: auth_password_reset_confirm_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusMessage'
+          description: ''
+  /api/v1/auth/password-reset/request/:
+    post:
+      operationId: auth_password_reset_request_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusMessage'
+          description: ''
+  /api/v1/business-units/:
+    get:
+      operationId: business_units_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - business-units
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBusinessUnitList'
+          description: ''
+    post:
+      operationId: business_units_create
+      tags:
+      - business-units
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BusinessUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BusinessUnitRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessUnit'
+          description: ''
+  /api/v1/business-units/{id}/:
+    get:
+      operationId: business_units_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this business unit.
+        required: true
+      tags:
+      - business-units
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessUnit'
+          description: ''
+    put:
+      operationId: business_units_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this business unit.
+        required: true
+      tags:
+      - business-units
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BusinessUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BusinessUnitRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessUnit'
+          description: ''
+    patch:
+      operationId: business_units_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this business unit.
+        required: true
+      tags:
+      - business-units
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessUnitRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessUnit'
+          description: ''
+    delete:
+      operationId: business_units_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this business unit.
+        required: true
+      tags:
+      - business-units
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/customers/:
+    get:
+      operationId: customers_list
+      parameters:
+      - in: query
+        name: is_wholesale
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: state
+        schema:
+          type: string
+      tags:
+      - customers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCustomerProfileList'
+          description: ''
+    post:
+      operationId: customers_create
+      tags:
+      - customers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomerProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomerProfileRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+          description: ''
+  /api/v1/customers/{id}/:
+    get:
+      operationId: customers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this customer profile.
+        required: true
+      tags:
+      - customers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+          description: ''
+    put:
+      operationId: customers_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this customer profile.
+        required: true
+      tags:
+      - customers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomerProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomerProfileRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+          description: ''
+    patch:
+      operationId: customers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this customer profile.
+        required: true
+      tags:
+      - customers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerProfileRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+          description: ''
+    delete:
+      operationId: customers_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this customer profile.
+        required: true
+      tags:
+      - customers
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/settings/:
+    get:
+      operationId: settings_retrieve
+      tags:
+      - Settings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSetting'
+          description: ''
+    patch:
+      operationId: settings_partial_update
+      tags:
+      - Settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSystemSettingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSystemSettingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSystemSettingRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSetting'
+          description: ''
+  /api/v1/storefront/config/:
+    get:
+      operationId: storefront_config_retrieve
+      tags:
+      - Storefront
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicStorefrontConfig'
+          description: ''
+  /api/v1/storefront/units/:
+    get:
+      operationId: storefront_units_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - storefront
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicBusinessUnit'
+          description: ''
+  /api/v1/uoms/:
+    get:
+      operationId: uoms_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - uoms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUnitOfMeasureList'
+          description: ''
+    post:
+      operationId: uoms_create
+      tags:
+      - uoms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnitOfMeasureRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UnitOfMeasureRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UnitOfMeasureRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnitOfMeasure'
+          description: ''
+  /api/v1/uoms/{id}/:
+    get:
+      operationId: uoms_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit of measure.
+        required: true
+      tags:
+      - uoms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnitOfMeasure'
+          description: ''
+    put:
+      operationId: uoms_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit of measure.
+        required: true
+      tags:
+      - uoms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnitOfMeasureRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UnitOfMeasureRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UnitOfMeasureRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnitOfMeasure'
+          description: ''
+    patch:
+      operationId: uoms_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit of measure.
+        required: true
+      tags:
+      - uoms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUnitOfMeasureRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUnitOfMeasureRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUnitOfMeasureRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnitOfMeasure'
+          description: ''
+    delete:
+      operationId: uoms_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit of measure.
+        required: true
+      tags:
+      - uoms
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/users/:
+    get:
+      operationId: users_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserMeList'
+          description: ''
+    post:
+      operationId: users_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffUserCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffUserCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffUserCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserCreate'
+          description: ''
+  /api/v1/users/{id}/:
+    get:
+      operationId: users_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+    put:
+      operationId: users_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffUserUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffUserUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffUserUpdateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserUpdate'
+          description: ''
+    patch:
+      operationId: users_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffUserUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffUserUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffUserUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserUpdate'
+          description: ''
+    delete:
+      operationId: users_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/users/{id}/discount-limit/:
+    patch:
+      operationId: users_discount_limit_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCashierDiscountLimitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCashierDiscountLimitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCashierDiscountLimitRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+  /api/v1/users/{id}/units/:
+    put:
+      operationId: users_units_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignUnitsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignUnitsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignUnitsRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+  /healthz:
+    get:
+      operationId: healthz_retrieve
+      tags:
+      - Health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheck'
+          description: ''
+components:
+  schemas:
+    AssignUnitMembershipItemRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        max_discount_bps:
+          type: integer
+          maximum: 10000
+          minimum: 0
+          default: 0
+      required:
+      - business_unit
+    AssignUnitsRequest:
+      type: object
+      properties:
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignUnitMembershipItemRequest'
+      required:
+      - memberships
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        actor_email:
+          type: string
+          format: email
+          readOnly: true
+        actor_role:
+          type: string
+          readOnly: true
+        business_unit_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        action:
+          type: string
+          readOnly: true
+        entity_type:
+          type: string
+          readOnly: true
+        entity_id:
+          type: string
+          readOnly: true
+        before_data:
+          readOnly: true
+          nullable: true
+        after_data:
+          readOnly: true
+          nullable: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor
+      - actor_email
+      - actor_role
+      - after_data
+      - before_data
+      - business_unit_id
+      - created_at
+      - entity_id
+      - entity_type
+      - id
+      - ip_address
+    BusinessUnit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 140
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        description:
+          type: string
+        sells_online:
+          type: boolean
+        enable_poultry:
+          type: boolean
+        enable_crops:
+          type: boolean
+        receipt_prefix:
+          type: string
+          maxLength: 6
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - receipt_prefix
+      - updated_at
+    BusinessUnitRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 140
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        description:
+          type: string
+        sells_online:
+          type: boolean
+        enable_poultry:
+          type: boolean
+        enable_crops:
+          type: boolean
+        receipt_prefix:
+          type: string
+          minLength: 1
+          maxLength: 6
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - name
+      - receipt_prefix
+    CustomerProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 160
+        phone_e164:
+          type: string
+          maxLength: 20
+        is_wholesale:
+          type: boolean
+        default_address:
+          type: string
+        state:
+          type: string
+          maxLength: 80
+        area_landmark:
+          type: string
+          maxLength: 160
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - full_name
+      - id
+      - phone_e164
+      - updated_at
+    CustomerProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        phone_e164:
+          type: string
+          minLength: 1
+          maxLength: 20
+        is_wholesale:
+          type: boolean
+        default_address:
+          type: string
+        state:
+          type: string
+          maxLength: 80
+        area_landmark:
+          type: string
+          maxLength: 160
+        notes:
+          type: string
+      required:
+      - full_name
+      - phone_e164
+    HealthCheck:
+      type: object
+      properties:
+        status:
+          type: string
+        database:
+          type: string
+      required:
+      - database
+      - status
+    LoginRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        totp_code:
+          type: string
+      required:
+      - email
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        user:
+          allOf:
+          - $ref: '#/components/schemas/UserMe'
+          nullable: true
+      required:
+      - status
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedBusinessUnitList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusinessUnit'
+    PaginatedCustomerProfileList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerProfile'
+    PaginatedUnitOfMeasureList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnitOfMeasure'
+    PaginatedUserMeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserMe'
+    PasswordResetConfirmRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        token:
+          type: string
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - new_password
+      - token
+      - uid
+    PasswordResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    PatchedBusinessUnitRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 140
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        description:
+          type: string
+        sells_online:
+          type: boolean
+        enable_poultry:
+          type: boolean
+        enable_crops:
+          type: boolean
+        receipt_prefix:
+          type: string
+          minLength: 1
+          maxLength: 6
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+    PatchedCashierDiscountLimitRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        max_discount_bps:
+          type: integer
+          maximum: 10000
+          minimum: 0
+    PatchedCustomerProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        phone_e164:
+          type: string
+          minLength: 1
+          maxLength: 20
+        is_wholesale:
+          type: boolean
+        default_address:
+          type: string
+        state:
+          type: string
+          maxLength: 80
+        area_landmark:
+          type: string
+          maxLength: 160
+        notes:
+          type: string
+    PatchedStaffUserUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        phone_e164:
+          type: string
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+    PatchedSystemSettingRequest:
+      type: object
+      properties:
+        business_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        whatsapp_number_e164:
+          type: string
+          description: Placeholder until configured by the owner.
+          maxLength: 20
+        contact_phone:
+          type: string
+          maxLength: 32
+        contact_email:
+          type: string
+          maxLength: 160
+        physical_address:
+          type: string
+        tax_enabled:
+          type: boolean
+        tax_rate_bps:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Tax rate in basis points (e.g. 750 = 7.50%). Applied tax-exclusively.
+        tax_label:
+          type: string
+          minLength: 1
+          maxLength: 32
+        reservation_expiry_hours:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        daily_report_time:
+          type: string
+          format: time
+        daily_report_recipients: {}
+        invoice_footer_note:
+          type: string
+    PatchedUnitOfMeasureRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null means shared across all business units.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        code:
+          type: string
+          minLength: 1
+          maxLength: 24
+        allow_decimal:
+          type: boolean
+        base_uom:
+          type: string
+          format: uuid
+          nullable: true
+        conversion_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,6})?$
+          description: How many base_uom units equal 1 of this unit (e.g. 1 crate
+            = 30 eggs).
+        is_active:
+          type: boolean
+    PublicBusinessUnit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          readOnly: true
+        sort_order:
+          type: integer
+          readOnly: true
+      required:
+      - description
+      - id
+      - name
+      - slug
+      - sort_order
+    PublicStorefrontConfig:
+      type: object
+      properties:
+        business_name:
+          type: string
+          readOnly: true
+        whatsapp_number_e164:
+          type: string
+          readOnly: true
+          description: Placeholder until configured by the owner.
+        contact_phone:
+          type: string
+          readOnly: true
+        contact_email:
+          type: string
+          readOnly: true
+        physical_address:
+          type: string
+          readOnly: true
+        tax_enabled:
+          type: boolean
+          readOnly: true
+        tax_rate_bps:
+          type: integer
+          readOnly: true
+          description: Tax rate in basis points (e.g. 750 = 7.50%). Applied tax-exclusively.
+        tax_label:
+          type: string
+          readOnly: true
+      required:
+      - business_name
+      - contact_email
+      - contact_phone
+      - physical_address
+      - tax_enabled
+      - tax_label
+      - tax_rate_bps
+      - whatsapp_number_e164
+    RoleEnum:
+      enum:
+      - owner
+      - manager
+      - cashier
+      - farm_staff
+      - customer
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `manager` - Manager
+        * `cashier` - Cashier
+        * `farm_staff` - Farm Staff
+        * `customer` - Customer
+    StaffUserCreate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        full_name:
+          type: string
+          maxLength: 160
+        phone_e164:
+          type: string
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+      required:
+      - email
+      - full_name
+      - id
+    StaffUserCreateRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        phone_e164:
+          type: string
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        is_active:
+          type: boolean
+      required:
+      - email
+      - full_name
+      - password
+    StaffUserUpdate:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 160
+        phone_e164:
+          type: string
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+      required:
+      - full_name
+    StaffUserUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        phone_e164:
+          type: string
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+      required:
+      - full_name
+    StatusEnum:
+      enum:
+      - authenticated
+      - 2fa_required
+      - 2fa_setup_required
+      type: string
+      description: |-
+        * `authenticated` - authenticated
+        * `2fa_required` - 2fa_required
+        * `2fa_setup_required` - 2fa_setup_required
+    StatusMessage:
+      type: object
+      properties:
+        status:
+          type: string
+        detail:
+          type: string
+      required:
+      - status
+    SystemSetting:
+      type: object
+      properties:
+        business_name:
+          type: string
+          maxLength: 160
+        whatsapp_number_e164:
+          type: string
+          description: Placeholder until configured by the owner.
+          maxLength: 20
+        contact_phone:
+          type: string
+          maxLength: 32
+        contact_email:
+          type: string
+          maxLength: 160
+        physical_address:
+          type: string
+        tax_enabled:
+          type: boolean
+        tax_rate_bps:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Tax rate in basis points (e.g. 750 = 7.50%). Applied tax-exclusively.
+        tax_label:
+          type: string
+          maxLength: 32
+        reservation_expiry_hours:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        daily_report_time:
+          type: string
+          format: time
+        daily_report_recipients: {}
+        invoice_footer_note:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+    TwoFactorCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 4
+          maxLength: 16
+      required:
+      - code
+    TwoFactorDisableRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        code:
+          type: string
+          minLength: 4
+          maxLength: 16
+      required:
+      - code
+      - password
+    TwoFactorEnableResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - recovery_codes
+      - status
+    TwoFactorSetupResponse:
+      type: object
+      properties:
+        secret:
+          type: string
+        provisioning_uri:
+          type: string
+        qr_code_data_uri:
+          type: string
+      required:
+      - provisioning_uri
+      - qr_code_data_uri
+      - secret
+    UnitMembership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        business_unit_name:
+          type: string
+          readOnly: true
+        business_unit_slug:
+          type: string
+          readOnly: true
+        max_discount_bps:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Maximum POS discount allowed for this cashier in basis points
+            (e.g. 500 = 5.00%).
+      required:
+      - business_unit
+      - business_unit_name
+      - business_unit_slug
+      - id
+    UnitOfMeasure:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null means shared across all business units.
+        name:
+          type: string
+          maxLength: 64
+        code:
+          type: string
+          maxLength: 24
+        allow_decimal:
+          type: boolean
+        base_uom:
+          type: string
+          format: uuid
+          nullable: true
+        base_uom_code:
+          type: string
+          readOnly: true
+        conversion_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,6})?$
+          description: How many base_uom units equal 1 of this unit (e.g. 1 crate
+            = 30 eggs).
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - base_uom_code
+      - code
+      - created_at
+      - id
+      - name
+    UnitOfMeasureRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null means shared across all business units.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        code:
+          type: string
+          minLength: 1
+          maxLength: 24
+        allow_decimal:
+          type: boolean
+        base_uom:
+          type: string
+          format: uuid
+          nullable: true
+        conversion_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,6})?$
+          description: How many base_uom units equal 1 of this unit (e.g. 1 crate
+            = 30 eggs).
+        is_active:
+          type: boolean
+      required:
+      - code
+      - name
+    UserMe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        phone_e164:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        is_2fa_enabled:
+          type: boolean
+          readOnly: true
+        can_view_costs_and_profit:
+          type: boolean
+          readOnly: true
+        unit_memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnitMembership'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - can_view_costs_and_profit
+      - created_at
+      - email
+      - full_name
+      - id
+      - is_2fa_enabled
+      - is_active
+      - phone_e164
+      - role
+      - unit_memberships
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: kbiz_sessionid
