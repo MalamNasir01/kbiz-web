@@ -27,7 +27,7 @@ app.use(
 app.use(express.static("build/client", { maxAge: "1h" }));
 
 const build = await import("../build/server/index.js");
-app.all("*", createRequestHandler({ build }));
+app.use(createRequestHandler({ build }));
 
 const port = Number(process.env.PORT || 8080);
 app.listen(port, "0.0.0.0", () => {

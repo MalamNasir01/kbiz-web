@@ -876,6 +876,501 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crops/cycles/:
+    get:
+      operationId: crops_cycles_list
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: field
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - completed
+          - failed
+          - growing
+          - harvesting
+          - planned
+        description: |-
+          * `planned` - Planned
+          * `growing` - Growing
+          * `harvesting` - Harvesting
+          * `completed` - Completed
+          * `failed` - Failed
+      tags:
+      - crops
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPlantingCycleList'
+          description: ''
+    post:
+      operationId: crops_cycles_create
+      tags:
+      - crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlantingCycleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlantingCycleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlantingCycleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlantingCycle'
+          description: ''
+  /api/v1/crops/cycles/{id}/:
+    get:
+      operationId: crops_cycles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - crops
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlantingCycle'
+          description: ''
+    put:
+      operationId: crops_cycles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlantingCycleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlantingCycleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlantingCycleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlantingCycle'
+          description: ''
+    patch:
+      operationId: crops_cycles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlantingCycleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlantingCycleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlantingCycleRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlantingCycle'
+          description: ''
+    delete:
+      operationId: crops_cycles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - crops
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crops/cycles/{id}/costs/:
+    post:
+      operationId: crops_cycles_costs_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - Crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCropCycleCostRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateCropCycleCostRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateCropCycleCostRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropCycleCost'
+          description: ''
+  /api/v1/crops/cycles/{id}/harvests/:
+    post:
+      operationId: crops_cycles_harvests_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - Crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCropHarvestRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateCropHarvestRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateCropHarvestRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestRecord'
+          description: ''
+  /api/v1/crops/cycles/{id}/inputs/:
+    post:
+      operationId: crops_cycles_inputs_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - Crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCropInputRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateCropInputRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateCropInputRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropInputUsage'
+          description: ''
+  /api/v1/crops/cycles/{id}/summary/:
+    get:
+      operationId: crops_cycles_summary_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this planting cycle.
+        required: true
+      tags:
+      - Crops
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CycleSummaryResponse'
+          description: ''
+  /api/v1/crops/fields/:
+    get:
+      operationId: crops_fields_list
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - crops
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFieldList'
+          description: ''
+    post:
+      operationId: crops_fields_create
+      tags:
+      - crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FieldRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FieldRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Field'
+          description: ''
+  /api/v1/crops/fields/{id}/:
+    get:
+      operationId: crops_fields_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this field.
+        required: true
+      tags:
+      - crops
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Field'
+          description: ''
+    put:
+      operationId: crops_fields_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this field.
+        required: true
+      tags:
+      - crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FieldRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FieldRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Field'
+          description: ''
+    patch:
+      operationId: crops_fields_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this field.
+        required: true
+      tags:
+      - crops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFieldRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFieldRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFieldRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Field'
+          description: ''
+    delete:
+      operationId: crops_fields_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this field.
+        required: true
+      tags:
+      - crops
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/customers/:
     get:
       operationId: customers_list
@@ -1052,6 +1547,39 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/dashboard/:
+    get:
+      operationId: dashboard_retrieve
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: range
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - Reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+          description: ''
   /api/v1/delivery-zones/:
     get:
       operationId: delivery_zones_list
@@ -1215,6 +1743,366 @@ paths:
         required: true
       tags:
       - delivery-zones
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/expense-categories/:
+    get:
+      operationId: expense_categories_list
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - expense-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExpenseCategoryList'
+          description: ''
+    post:
+      operationId: expense_categories_create
+      tags:
+      - expense-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+  /api/v1/expense-categories/{id}/:
+    get:
+      operationId: expense_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense category.
+        required: true
+      tags:
+      - expense-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+    put:
+      operationId: expense_categories_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense category.
+        required: true
+      tags:
+      - expense-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+    patch:
+      operationId: expense_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense category.
+        required: true
+      tags:
+      - expense-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseCategoryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+    delete:
+      operationId: expense_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense category.
+        required: true
+      tags:
+      - expense-categories
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/expenses/:
+    get:
+      operationId: expenses_list
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: expense_date
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - expenses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExpenseList'
+          description: ''
+    post:
+      operationId: expenses_create
+      tags:
+      - expenses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/expenses/{id}/:
+    get:
+      operationId: expenses_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense.
+        required: true
+      tags:
+      - expenses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    put:
+      operationId: expenses_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense.
+        required: true
+      tags:
+      - expenses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    patch:
+      operationId: expenses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense.
+        required: true
+      tags:
+      - expenses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    delete:
+      operationId: expenses_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense.
+        required: true
+      tags:
+      - expenses
       security:
       - cookieAuth: []
       responses:
@@ -1675,6 +2563,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminOrder'
           description: ''
+  /api/v1/orders/{id}/invoice.pdf/:
+    get:
+      operationId: orders_invoice.pdf_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this sale.
+        required: true
+      tags:
+      - Orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/orders/{id}/payments/:
     post:
       operationId: orders_payments_create
@@ -1708,6 +2619,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/orders/{id}/receipt/:
+    post:
+      operationId: orders_receipt_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this sale.
+        required: true
+      tags:
+      - Orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptResponse'
           description: ''
   /api/v1/orders/{id}/refunds/:
     post:
@@ -1776,6 +2709,963 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminOrder'
+          description: ''
+  /api/v1/pos/bootstrap/:
+    get:
+      operationId: pos_bootstrap_retrieve
+      description: |-
+        Returns everything the offline POS PWA needs after one online login.
+        Physically omits all buying_cost_kobo and profit fields so zero cost data
+        is ever stored in the browser's IndexedDB.
+      tags:
+      - POS
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosBootstrapResponse'
+          description: ''
+  /api/v1/pos/devices/:
+    get:
+      operationId: pos_devices_list
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPosDeviceList'
+          description: ''
+    post:
+      operationId: pos_devices_create
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosDeviceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosDeviceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosDeviceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosDevice'
+          description: ''
+  /api/v1/pos/devices/{id}/:
+    get:
+      operationId: pos_devices_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos device.
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosDevice'
+          description: ''
+    put:
+      operationId: pos_devices_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos device.
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosDeviceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosDeviceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosDeviceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosDevice'
+          description: ''
+    patch:
+      operationId: pos_devices_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos device.
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPosDeviceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPosDeviceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPosDeviceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosDevice'
+          description: ''
+    delete:
+      operationId: pos_devices_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos device.
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/held-sales/:
+    get:
+      operationId: pos_held_sales_list
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPosHeldSaleList'
+          description: ''
+    post:
+      operationId: pos_held_sales_create
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosHeldSaleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosHeldSaleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosHeldSaleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosHeldSale'
+          description: ''
+  /api/v1/pos/held-sales/{id}/:
+    get:
+      operationId: pos_held_sales_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos held sale.
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosHeldSale'
+          description: ''
+    put:
+      operationId: pos_held_sales_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos held sale.
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosHeldSaleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosHeldSaleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosHeldSaleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosHeldSale'
+          description: ''
+    patch:
+      operationId: pos_held_sales_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos held sale.
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPosHeldSaleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPosHeldSaleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPosHeldSaleRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosHeldSale'
+          description: ''
+    delete:
+      operationId: pos_held_sales_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos held sale.
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/sales/:
+    post:
+      operationId: pos_sales_create
+      tags:
+      - POS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosSaleRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosSaleRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosSaleRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosSaleResponse'
+          description: ''
+  /api/v1/pos/shifts/:
+    get:
+      operationId: pos_shifts_list
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+        description: |-
+          * `open` - Open
+          * `closed` - Closed
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPosShiftList'
+          description: ''
+    post:
+      operationId: pos_shifts_create
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosShiftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosShiftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosShiftRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosShift'
+          description: ''
+  /api/v1/pos/shifts/{id}/:
+    get:
+      operationId: pos_shifts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos shift.
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosShift'
+          description: ''
+  /api/v1/pos/shifts/{id}/close/:
+    post:
+      operationId: pos_shifts_close_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pos shift.
+        required: true
+      tags:
+      - POS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseShiftRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CloseShiftRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CloseShiftRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosShift'
+          description: ''
+  /api/v1/pos/sync/:
+    post:
+      operationId: pos_sync_create
+      tags:
+      - POS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosSyncBatchRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosSyncBatchRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosSyncBatchRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosSyncBatchResponse'
+          description: ''
+  /api/v1/poultry/batches/:
+    get:
+      operationId: poultry_batches_list
+      parameters:
+      - in: query
+        name: bird_type
+        schema:
+          type: string
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - closed
+          - completed
+        description: |-
+          * `active` - Active
+          * `completed` - Completed
+          * `closed` - Closed
+      tags:
+      - poultry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFlockBatchNoCostList'
+          description: ''
+    post:
+      operationId: poultry_batches_create
+      tags:
+      - poultry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlockBatchNoCostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FlockBatchNoCostRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FlockBatchNoCostRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockBatchNoCost'
+          description: ''
+  /api/v1/poultry/batches/{id}/:
+    get:
+      operationId: poultry_batches_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      tags:
+      - poultry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockBatchNoCost'
+          description: ''
+    put:
+      operationId: poultry_batches_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      tags:
+      - poultry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlockBatchNoCostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FlockBatchNoCostRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FlockBatchNoCostRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockBatchNoCost'
+          description: ''
+    patch:
+      operationId: poultry_batches_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      tags:
+      - poultry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFlockBatchNoCostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFlockBatchNoCostRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFlockBatchNoCostRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockBatchNoCost'
+          description: ''
+    delete:
+      operationId: poultry_batches_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      tags:
+      - poultry
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/poultry/batches/{id}/bird-events/:
+    post:
+      operationId: poultry_batches_bird_events_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      tags:
+      - Poultry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFlockBirdEventRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateFlockBirdEventRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateFlockBirdEventRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockBirdEvent'
+          description: ''
+  /api/v1/poultry/batches/{id}/daily-records/:
+    get:
+      operationId: poultry_batches_daily_records_list
+      parameters:
+      - in: query
+        name: bird_type
+        schema:
+          type: string
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - closed
+          - completed
+        description: |-
+          * `active` - Active
+          * `completed` - Completed
+          * `closed` - Closed
+      tags:
+      - Poultry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFlockDailyRecordList'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockDailyRecord'
+          description: ''
+    post:
+      operationId: poultry_batches_daily_records_create
+      parameters:
+      - in: query
+        name: bird_type
+        schema:
+          type: string
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - closed
+          - completed
+        description: |-
+          * `active` - Active
+          * `completed` - Completed
+          * `closed` - Closed
+      tags:
+      - Poultry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFlockDailyRecordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateFlockDailyRecordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateFlockDailyRecordRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFlockDailyRecordList'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockDailyRecord'
+          description: ''
+  /api/v1/poultry/batches/{id}/summary/:
+    get:
+      operationId: poultry_batches_summary_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this flock batch.
+        required: true
+      tags:
+      - Poultry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlockSummaryResponse'
           description: ''
   /api/v1/products/:
     get:
@@ -2102,6 +3992,151 @@ paths:
               schema:
                 $ref: '#/components/schemas/Purchase'
           description: ''
+  /api/v1/reports/{report_type}/:
+    get:
+      operationId: reports_retrieve
+      parameters:
+      - in: query
+        name: business_unit
+        schema:
+          type: string
+      - in: query
+        name: export
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: range
+        schema:
+          type: string
+      - in: path
+        name: report_type
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - Reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJsonResponse'
+          description: ''
+  /api/v1/reports/daily/:
+    get:
+      operationId: reports_daily_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDailyReportList'
+          description: ''
+  /api/v1/reports/daily/{id}/pdf/:
+    get:
+      operationId: reports_daily_pdf_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/reports/daily/{id}/regenerate/:
+    post:
+      operationId: reports_daily_regenerate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyReport'
+          description: ''
+  /api/v1/reports/daily/{id}/resend/:
+    post:
+      operationId: reports_daily_resend_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyReport'
+          description: ''
   /api/v1/settings/:
     get:
       operationId: settings_retrieve
@@ -2182,6 +4217,83 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DeliveryZone'
+          description: ''
+  /api/v1/storefront/my-orders/:
+    get:
+      operationId: storefront_my_orders_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - storefront
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicOrderSummaryList'
+          description: ''
+  /api/v1/storefront/my-profile/:
+    get:
+      operationId: storefront_my_profile_retrieve
+      tags:
+      - Storefront
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerSelfProfile'
+          description: ''
+    patch:
+      operationId: storefront_my_profile_partial_update
+      tags:
+      - Storefront
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerSelfProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerSelfProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerSelfProfileRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerSelfProfile'
           description: ''
   /api/v1/storefront/orders/:
     post:
@@ -3314,6 +5426,18 @@ components:
       - unit_price_kobo
       - variant
       - variant_label_snapshot
+    AreaUnitEnum:
+      enum:
+      - hectare
+      - acre
+      - plot
+      - sqm
+      type: string
+      description: |-
+        * `hectare` - Hectare
+        * `acre` - Acre
+        * `plot` - Plot
+        * `sqm` - Square Meter
     AssignUnitMembershipItemRequest:
       type: object
       properties:
@@ -3396,6 +5520,22 @@ components:
       - entity_type
       - id
       - ip_address
+    BestSeller:
+      type: object
+      properties:
+        sku:
+          type: string
+        product_name:
+          type: string
+        qty_sold:
+          type: string
+        revenue_kobo:
+          type: integer
+      required:
+      - product_name
+      - qty_sold
+      - revenue_kobo
+      - sku
     Brand:
       type: object
       properties:
@@ -3616,6 +5756,17 @@ components:
       required:
       - qty
       - variant_id
+    CloseShiftRequestRequest:
+      type: object
+      properties:
+        counted_cash_kobo:
+          type: integer
+          minimum: 0
+        closing_note:
+          type: string
+          default: ''
+      required:
+      - counted_cash_kobo
     ConflictStatusEnum:
       enum:
       - open
@@ -3624,6 +5775,281 @@ components:
       description: |-
         * `open` - Open
         * `resolved` - Resolved
+    CostTypeEnum:
+      enum:
+      - labour
+      - land_prep
+      - irrigation
+      - transport
+      - other
+      type: string
+      description: |-
+        * `labour` - Labour
+        * `land_prep` - Land Preparation
+        * `irrigation` - Irrigation
+        * `transport` - Transport
+        * `other` - Other
+    CreateCropCycleCostRequestRequest:
+      type: object
+      properties:
+        cost_type:
+          $ref: '#/components/schemas/CostTypeEnum'
+        description:
+          type: string
+          minLength: 2
+          maxLength: 200
+        amount_kobo:
+          type: integer
+          minimum: 0
+        cost_date:
+          type: string
+          format: date
+      required:
+      - amount_kobo
+      - cost_date
+      - cost_type
+      - description
+    CreateCropHarvestRequestRequest:
+      type: object
+      properties:
+        harvest_variant:
+          type: string
+          format: uuid
+        harvested_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        loss_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          default: '0.000'
+        harvest_date:
+          type: string
+          format: date
+        notes:
+          type: string
+          default: ''
+      required:
+      - harvest_date
+      - harvest_variant
+      - harvested_qty
+    CreateCropInputRequestRequest:
+      type: object
+      properties:
+        variant:
+          type: string
+          format: uuid
+        qty_used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        usage_date:
+          type: string
+          format: date
+        notes:
+          type: string
+          default: ''
+      required:
+      - qty_used
+      - usage_date
+      - variant
+    CreateFlockBirdEventRequest:
+      type: object
+      properties:
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        count:
+          type: integer
+          minimum: 1
+        revenue_kobo:
+          type: integer
+          minimum: 0
+          default: 0
+        reason:
+          type: string
+          default: ''
+        event_date:
+          type: string
+          format: date
+      required:
+      - count
+      - event_date
+      - event_type
+    CreateFlockDailyRecordRequest:
+      type: object
+      properties:
+        record_date:
+          type: string
+          format: date
+        deaths_count:
+          type: integer
+          minimum: 0
+          default: 0
+        death_cause:
+          type: string
+          default: ''
+        feed_variant:
+          type: string
+          format: uuid
+          nullable: true
+        feed_qty_used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          default: '0.000'
+        egg_variant:
+          type: string
+          format: uuid
+          nullable: true
+        good_eggs_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          default: '0.000'
+        broken_eggs_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          default: '0.000'
+        medication_note:
+          type: string
+          default: ''
+        medication_cost_kobo:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - record_date
+    CropCycleCost:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        cycle:
+          type: string
+          format: uuid
+          readOnly: true
+        cost_type:
+          allOf:
+          - $ref: '#/components/schemas/CostTypeEnum'
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        amount_kobo:
+          type: integer
+          readOnly: true
+        cost_date:
+          type: string
+          format: date
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_kobo
+      - cost_date
+      - cost_type
+      - created_at
+      - cycle
+      - description
+      - id
+    CropHarvestRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        cycle:
+          type: string
+          format: uuid
+          readOnly: true
+        harvest_variant:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        harvested_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        loss_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        harvest_date:
+          type: string
+          format: date
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - cycle
+      - harvest_date
+      - harvest_variant
+      - harvested_qty
+      - id
+      - loss_qty
+      - notes
+      - sku
+    CropInputUsage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        cycle:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        qty_used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        usage_date:
+          type: string
+          format: date
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - cycle
+      - id
+      - notes
+      - qty_used
+      - sku
+      - usage_date
+      - variant
     CsvImportCommitResponse:
       type: object
       properties:
@@ -3763,6 +6189,177 @@ components:
       required:
       - full_name
       - phone_e164
+    CustomerSelfProfile:
+      type: object
+      description: Self-service profile for Customer role; is_wholesale is strictly
+        read-only.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 160
+        phone_e164:
+          type: string
+          maxLength: 20
+        is_wholesale:
+          type: boolean
+          readOnly: true
+        default_address:
+          type: string
+        state:
+          type: string
+          maxLength: 80
+        area_landmark:
+          type: string
+          maxLength: 160
+      required:
+      - full_name
+      - id
+      - is_wholesale
+      - phone_e164
+    CycleStatusEnum:
+      enum:
+      - planned
+      - growing
+      - harvesting
+      - completed
+      - failed
+      type: string
+      description: |-
+        * `planned` - Planned
+        * `growing` - Growing
+        * `harvesting` - Harvesting
+        * `completed` - Completed
+        * `failed` - Failed
+    CycleSummaryResponse:
+      type: object
+      properties:
+        cycle_id:
+          type: string
+          format: uuid
+        cycle_code:
+          type: string
+        crop_name:
+          type: string
+        status:
+          type: string
+        area_planted:
+          type: string
+        total_harvested_qty:
+          type: string
+        total_loss_qty:
+          type: string
+        yield_per_area:
+          type: number
+          format: double
+        total_input_cost_kobo:
+          type: integer
+        total_direct_cost_kobo:
+          type: integer
+        total_cost_kobo:
+          type: integer
+        total_revenue_kobo:
+          type: integer
+        profit_kobo:
+          type: integer
+      required:
+      - area_planted
+      - crop_name
+      - cycle_code
+      - cycle_id
+      - status
+      - total_harvested_qty
+      - total_loss_qty
+      - yield_per_area
+    DailyReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        report_date:
+          type: string
+          format: date
+          readOnly: true
+        window_start:
+          type: string
+          format: date-time
+          readOnly: true
+        window_end:
+          type: string
+          format: date-time
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DailyReportStatusEnum'
+          readOnly: true
+        summary_json:
+          readOnly: true
+        recipients_json:
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_error:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - last_error
+      - recipients_json
+      - report_date
+      - sent_at
+      - status
+      - summary_json
+      - updated_at
+      - version
+      - window_end
+      - window_start
+    DailyReportStatusEnum:
+      enum:
+      - pending
+      - generated
+      - sent
+      - failed
+      - updated_needs_regen
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `generated` - Generated
+        * `sent` - Sent
+        * `failed` - Failed
+        * `updated_needs_regen` - Updated (needs regeneration)
+    DashboardResponse:
+      type: object
+      properties:
+        range:
+          type: string
+        current:
+          $ref: '#/components/schemas/PeriodMetrics'
+        previous:
+          $ref: '#/components/schemas/PeriodMetrics'
+      required:
+      - current
+      - previous
+      - range
     DeliveryZone:
       type: object
       properties:
@@ -3816,6 +6413,434 @@ components:
       - area_name
       - fee_kobo
       - state
+    EventTypeEnum:
+      enum:
+      - sale
+      - removal
+      type: string
+      description: |-
+        * `sale` - Sale
+        * `removal` - Removal
+    Expense:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        business_unit_name:
+          type: string
+          readOnly: true
+        category:
+          type: string
+          format: uuid
+        category_name:
+          type: string
+          readOnly: true
+        amount_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        expense_date:
+          type: string
+          format: date
+        note:
+          type: string
+        receipt_image:
+          type: string
+          format: uri
+          nullable: true
+        receipt_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_kobo
+      - business_unit
+      - business_unit_name
+      - category
+      - category_name
+      - created_at
+      - created_by
+      - id
+    ExpenseCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 120
+        is_active:
+          type: boolean
+      required:
+      - id
+      - name
+    ExpenseCategoryRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_active:
+          type: boolean
+      required:
+      - name
+    ExpenseRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        category:
+          type: string
+          format: uuid
+        amount_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        expense_date:
+          type: string
+          format: date
+        note:
+          type: string
+        receipt_image:
+          type: string
+          format: binary
+          nullable: true
+        receipt_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+      required:
+      - amount_kobo
+      - business_unit
+      - category
+    Field:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 120
+        area_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        area_unit:
+          $ref: '#/components/schemas/AreaUnitEnum'
+        location_note:
+          type: string
+          maxLength: 200
+        is_active:
+          type: boolean
+      required:
+      - area_value
+      - business_unit
+      - id
+      - name
+    FieldRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        area_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        area_unit:
+          $ref: '#/components/schemas/AreaUnitEnum'
+        location_note:
+          type: string
+          maxLength: 200
+        is_active:
+          type: boolean
+      required:
+      - area_value
+      - business_unit
+      - name
+    FlockBatchNoCost:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        batch_code:
+          type: string
+          readOnly: true
+        bird_type:
+          type: string
+          description: e.g. Layers, Broilers, Noilers
+          maxLength: 80
+        source:
+          type: string
+          maxLength: 160
+        arrival_date:
+          type: string
+          format: date
+        starting_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        live_bird_count:
+          type: integer
+          readOnly: true
+        house:
+          type: string
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/FlockStatusEnum'
+        bird_variant:
+          type: string
+          format: uuid
+          nullable: true
+        egg_variant:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - batch_code
+      - bird_type
+      - business_unit
+      - created_at
+      - id
+      - live_bird_count
+      - starting_count
+    FlockBatchNoCostRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        bird_type:
+          type: string
+          minLength: 1
+          description: e.g. Layers, Broilers, Noilers
+          maxLength: 80
+        source:
+          type: string
+          maxLength: 160
+        arrival_date:
+          type: string
+          format: date
+        starting_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        house:
+          type: string
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/FlockStatusEnum'
+        bird_variant:
+          type: string
+          format: uuid
+          nullable: true
+        egg_variant:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+      required:
+      - bird_type
+      - business_unit
+      - starting_count
+    FlockBirdEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        batch:
+          type: string
+          format: uuid
+          readOnly: true
+        event_type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        revenue_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        reason:
+          type: string
+        event_date:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - batch
+      - count
+      - created_at
+      - event_type
+      - id
+    FlockDailyRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        batch:
+          type: string
+          format: uuid
+          readOnly: true
+        record_date:
+          type: string
+          format: date
+        deaths_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        death_cause:
+          type: string
+          maxLength: 200
+        feed_variant:
+          type: string
+          format: uuid
+          nullable: true
+        feed_qty_used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        egg_variant:
+          type: string
+          format: uuid
+          nullable: true
+        good_eggs_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        broken_eggs_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        medication_note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - batch
+      - created_at
+      - id
+    FlockStatusEnum:
+      enum:
+      - active
+      - completed
+      - closed
+      type: string
+      description: |-
+        * `active` - Active
+        * `completed` - Completed
+        * `closed` - Closed
+    FlockSummaryResponse:
+      type: object
+      properties:
+        batch_id:
+          type: string
+          format: uuid
+        batch_code:
+          type: string
+        starting_count:
+          type: integer
+        total_deaths:
+          type: integer
+        total_birds_sold:
+          type: integer
+        total_birds_removed:
+          type: integer
+        live_bird_count:
+          type: integer
+        mortality_rate_pct:
+          type: number
+          format: double
+        total_feed_used_qty:
+          type: string
+        total_good_eggs:
+          type: string
+        total_broken_eggs:
+          type: string
+        total_cost_kobo:
+          type: integer
+        total_revenue_kobo:
+          type: integer
+        profit_kobo:
+          type: integer
+      required:
+      - batch_code
+      - batch_id
+      - live_bird_count
+      - mortality_rate_pct
+      - starting_count
+      - total_birds_removed
+      - total_birds_sold
+      - total_broken_eggs
+      - total_deaths
+      - total_feed_used_qty
+      - total_good_eggs
     HealthCheck:
       type: object
       properties:
@@ -3953,16 +6978,6 @@ components:
       - qty_delta
       - reason
       - variant
-    MethodEnum:
-      enum:
-      - cash
-      - bank_transfer
-      - card_terminal
-      type: string
-      description: |-
-        * `cash` - Cash
-        * `bank_transfer` - Bank transfer
-        * `card_terminal` - Card terminal
     OfflineStockConflict:
       type: object
       properties:
@@ -4211,6 +7226,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerProfile'
+    PaginatedDailyReportList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyReport'
     PaginatedDeliveryZoneList:
       type: object
       required:
@@ -4234,6 +7272,121 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DeliveryZone'
+    PaginatedExpenseCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseCategory'
+    PaginatedExpenseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Expense'
+    PaginatedFieldList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Field'
+    PaginatedFlockBatchNoCostList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlockBatchNoCost'
+    PaginatedFlockDailyRecordList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlockDailyRecord'
     PaginatedLowStockAlertList:
       type: object
       required:
@@ -4280,6 +7433,98 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OfflineStockConflict'
+    PaginatedPlantingCycleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlantingCycle'
+    PaginatedPosDeviceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosDevice'
+    PaginatedPosHeldSaleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosHeldSale'
+    PaginatedPosShiftList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosShift'
     PaginatedProductList:
       type: object
       required:
@@ -4326,6 +7571,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductVariantNoCost'
+    PaginatedPublicOrderSummaryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicOrderSummary'
     PaginatedPurchaseList:
       type: object
       required:
@@ -4627,6 +7895,27 @@ components:
           maxLength: 160
         notes:
           type: string
+    PatchedCustomerSelfProfileRequest:
+      type: object
+      description: Self-service profile for Customer role; is_wholesale is strictly
+        read-only.
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        phone_e164:
+          type: string
+          minLength: 1
+          maxLength: 20
+        default_address:
+          type: string
+        state:
+          type: string
+          maxLength: 80
+        area_landmark:
+          type: string
+          maxLength: 160
     PatchedDeliveryZoneRequest:
       type: object
       properties:
@@ -4648,6 +7937,166 @@ components:
           maxLength: 80
         is_active:
           type: boolean
+    PatchedExpenseCategoryRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_active:
+          type: boolean
+    PatchedExpenseRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        category:
+          type: string
+          format: uuid
+        amount_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        expense_date:
+          type: string
+          format: date
+        note:
+          type: string
+        receipt_image:
+          type: string
+          format: binary
+          nullable: true
+        receipt_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+    PatchedFieldRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        area_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        area_unit:
+          $ref: '#/components/schemas/AreaUnitEnum'
+        location_note:
+          type: string
+          maxLength: 200
+        is_active:
+          type: boolean
+    PatchedFlockBatchNoCostRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        bird_type:
+          type: string
+          minLength: 1
+          description: e.g. Layers, Broilers, Noilers
+          maxLength: 80
+        source:
+          type: string
+          maxLength: 160
+        arrival_date:
+          type: string
+          format: date
+        starting_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        house:
+          type: string
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/FlockStatusEnum'
+        bird_variant:
+          type: string
+          format: uuid
+          nullable: true
+        egg_variant:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+    PatchedPlantingCycleRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        field:
+          type: string
+          format: uuid
+        crop_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        area_planted:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        planting_date:
+          type: string
+          format: date
+        expected_harvest_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/CycleStatusEnum'
+        notes:
+          type: string
+    PatchedPosDeviceRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        device_code:
+          type: string
+          minLength: 1
+          description: Unique short prefix (e.g. POS01) so offline receipt numbers
+            never clash.
+          maxLength: 8
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_active:
+          type: boolean
+    PatchedPosHeldSaleRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        shift:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        items_json: {}
     PatchedProductRequest:
       type: object
       properties:
@@ -4868,7 +8317,7 @@ components:
           readOnly: true
         method:
           allOf:
-          - $ref: '#/components/schemas/MethodEnum'
+          - $ref: '#/components/schemas/PaymentMethodEnum'
           readOnly: true
         amount_kobo:
           type: integer
@@ -4897,6 +8346,16 @@ components:
       - recorded_by
       - reference
       - sale
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - bank_transfer
+      - card_terminal
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `bank_transfer` - Bank transfer
+        * `card_terminal` - Card terminal
     PaymentStatusEnum:
       enum:
       - unpaid
@@ -4909,6 +8368,521 @@ components:
         * `paid` - Paid
         * `partially_refunded` - Partially refunded
         * `refunded` - Refunded
+    PeriodMetrics:
+      type: object
+      properties:
+        window_start:
+          type: string
+        window_end:
+          type: string
+        revenue_kobo:
+          type: integer
+        refunds_kobo:
+          type: integer
+        tax_collected_kobo:
+          type: integer
+        cogs_kobo:
+          type: integer
+        gross_profit_kobo:
+          type: integer
+        expenses_kobo:
+          type: integer
+        inventory_losses_kobo:
+          type: integer
+        net_profit_kobo:
+          type: integer
+        orders_count:
+          type: integer
+        average_sale_kobo:
+          type: integer
+        low_stock_count:
+          type: integer
+        stock_value_kobo:
+          type: integer
+        unpaid_orders_count:
+          type: integer
+        unpaid_orders_total_kobo:
+          type: integer
+        payment_methods:
+          type: object
+          additionalProperties:
+            type: integer
+        best_sellers:
+          type: array
+          items:
+            $ref: '#/components/schemas/BestSeller'
+        by_business_unit:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnitBreakdown'
+      required:
+      - average_sale_kobo
+      - best_sellers
+      - by_business_unit
+      - cogs_kobo
+      - expenses_kobo
+      - gross_profit_kobo
+      - inventory_losses_kobo
+      - low_stock_count
+      - net_profit_kobo
+      - orders_count
+      - payment_methods
+      - refunds_kobo
+      - revenue_kobo
+      - stock_value_kobo
+      - tax_collected_kobo
+      - unpaid_orders_count
+      - unpaid_orders_total_kobo
+      - window_end
+      - window_start
+    PlantingCycle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        field:
+          type: string
+          format: uuid
+        crop_field_name:
+          type: string
+          readOnly: true
+        cycle_code:
+          type: string
+          readOnly: true
+        crop_name:
+          type: string
+          maxLength: 120
+        area_planted:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        planting_date:
+          type: string
+          format: date
+        expected_harvest_date:
+          type: string
+          format: date
+        actual_harvest_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        status:
+          $ref: '#/components/schemas/CycleStatusEnum'
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actual_harvest_date
+      - area_planted
+      - business_unit
+      - created_at
+      - crop_field_name
+      - crop_name
+      - cycle_code
+      - expected_harvest_date
+      - field
+      - id
+    PlantingCycleRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        field:
+          type: string
+          format: uuid
+        crop_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        area_planted:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        planting_date:
+          type: string
+          format: date
+        expected_harvest_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/CycleStatusEnum'
+        notes:
+          type: string
+      required:
+      - area_planted
+      - business_unit
+      - crop_name
+      - expected_harvest_date
+      - field
+    PosBootstrapResponse:
+      type: object
+      properties:
+        business_name:
+          type: string
+        contact_phone:
+          type: string
+        physical_address:
+          type: string
+        tax_enabled:
+          type: boolean
+        tax_rate_bps:
+          type: integer
+        tax_label:
+          type: string
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosBootstrapUnit'
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosDevice'
+        catalog:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantNoCost'
+      required:
+      - business_name
+      - catalog
+      - contact_phone
+      - devices
+      - physical_address
+      - tax_enabled
+      - tax_label
+      - tax_rate_bps
+      - units
+    PosBootstrapUnit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        receipt_prefix:
+          type: string
+        max_discount_bps:
+          type: integer
+      required:
+      - id
+      - max_discount_bps
+      - name
+      - receipt_prefix
+    PosDevice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        device_code:
+          type: string
+          description: Unique short prefix (e.g. POS01) so offline receipt numbers
+            never clash.
+          maxLength: 8
+        name:
+          type: string
+          maxLength: 100
+        is_active:
+          type: boolean
+        last_sync_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - business_unit
+      - device_code
+      - id
+      - last_sync_at
+      - name
+    PosDeviceRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        device_code:
+          type: string
+          minLength: 1
+          description: Unique short prefix (e.g. POS01) so offline receipt numbers
+            never clash.
+          maxLength: 8
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_active:
+          type: boolean
+      required:
+      - business_unit
+      - device_code
+      - name
+    PosHeldSale:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        shift:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 120
+        items_json: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - business_unit
+      - created_at
+      - id
+    PosHeldSaleRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        shift:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        items_json: {}
+      required:
+      - business_unit
+    PosSaleItemRequestRequest:
+      type: object
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+        qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        force_wholesale:
+          type: boolean
+          default: false
+      required:
+      - qty
+      - variant_id
+    PosSaleRequestRequest:
+      type: object
+      properties:
+        client_uuid:
+          type: string
+          format: uuid
+        business_unit:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosSaleItemRequestRequest'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        discount_kobo:
+          type: integer
+          minimum: 0
+          default: 0
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer_name:
+          type: string
+          default: ''
+        shift_id:
+          type: string
+          format: uuid
+          nullable: true
+        device_code:
+          type: string
+          default: ''
+        offline_receipt_number:
+          type: string
+          default: ''
+        is_offline_sale:
+          type: boolean
+          default: false
+        offline_occurred_at:
+          type: string
+          format: date-time
+          nullable: true
+        payment_reference:
+          type: string
+          default: ''
+      required:
+      - business_unit
+      - client_uuid
+      - items
+      - payment_method
+    PosSaleResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_uuid:
+          type: string
+          format: uuid
+        order_number:
+          type: string
+        created:
+          type: boolean
+        conflict_count:
+          type: integer
+        subtotal_kobo:
+          type: integer
+        discount_kobo:
+          type: integer
+        tax_kobo:
+          type: integer
+        total_kobo:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicSaleLine'
+      required:
+      - client_uuid
+      - conflict_count
+      - created
+      - discount_kobo
+      - id
+      - lines
+      - order_number
+      - subtotal_kobo
+      - tax_kobo
+      - total_kobo
+    PosShift:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        cashier:
+          type: string
+          format: uuid
+          readOnly: true
+        cashier_name:
+          type: string
+          readOnly: true
+        device:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ShiftStatusEnum'
+          readOnly: true
+        opening_cash_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        expected_cash_kobo:
+          type: integer
+          readOnly: true
+        counted_cash_kobo:
+          type: integer
+          readOnly: true
+          nullable: true
+        difference_kobo:
+          type: integer
+          readOnly: true
+          nullable: true
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closing_note:
+          type: string
+          readOnly: true
+      required:
+      - business_unit
+      - cashier
+      - cashier_name
+      - closed_at
+      - closing_note
+      - counted_cash_kobo
+      - difference_kobo
+      - expected_cash_kobo
+      - id
+      - opened_at
+      - status
+    PosShiftRequest:
+      type: object
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        device:
+          type: string
+          format: uuid
+          nullable: true
+        opening_cash_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+      required:
+      - business_unit
+    PosSyncBatchRequestRequest:
+      type: object
+      properties:
+        sales:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosSaleRequestRequest'
+      required:
+      - sales
+    PosSyncBatchResponse:
+      type: object
+      properties:
+        synced_at:
+          type: string
+          format: date-time
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosSaleResponse'
+      required:
+      - results
+      - synced_at
     PricingTierEnum:
       enum:
       - retail
@@ -5515,6 +9489,86 @@ components:
         * `draft` - Draft
         * `received` - Received
         * `cancelled` - Cancelled
+    ReceiptLine:
+      type: object
+      properties:
+        name:
+          type: string
+        variant_label:
+          type: string
+        sku:
+          type: string
+        qty:
+          type: string
+        unit_price_kobo:
+          type: integer
+        line_total_kobo:
+          type: integer
+      required:
+      - line_total_kobo
+      - name
+      - qty
+      - sku
+      - unit_price_kobo
+      - variant_label
+    ReceiptResponse:
+      type: object
+      properties:
+        business_name:
+          type: string
+        business_unit_name:
+          type: string
+        contact_phone:
+          type: string
+        physical_address:
+          type: string
+        receipt_number:
+          type: string
+        is_copy:
+          type: boolean
+        print_count:
+          type: integer
+        printed_at:
+          type: string
+        customer_name:
+          type: string
+        payment_status:
+          type: string
+        subtotal_kobo:
+          type: integer
+        discount_kobo:
+          type: integer
+        tax_kobo:
+          type: integer
+        delivery_fee_kobo:
+          type: integer
+          nullable: true
+        total_kobo:
+          type: integer
+        footer_note:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+      required:
+      - business_name
+      - business_unit_name
+      - contact_phone
+      - customer_name
+      - delivery_fee_kobo
+      - discount_kobo
+      - footer_note
+      - is_copy
+      - lines
+      - payment_status
+      - physical_address
+      - print_count
+      - printed_at
+      - receipt_number
+      - subtotal_kobo
+      - tax_kobo
+      - total_kobo
     ReconciliationResponse:
       type: object
       properties:
@@ -5538,7 +9592,7 @@ components:
       type: object
       properties:
         method:
-          $ref: '#/components/schemas/MethodEnum'
+          $ref: '#/components/schemas/PaymentMethodEnum'
         amount_kobo:
           type: integer
           minimum: 1
@@ -5572,7 +9626,7 @@ components:
       type: object
       properties:
         method:
-          $ref: '#/components/schemas/MethodEnum'
+          $ref: '#/components/schemas/PaymentMethodEnum'
         reason:
           type: string
           minLength: 3
@@ -5603,7 +9657,7 @@ components:
           readOnly: true
         method:
           allOf:
-          - $ref: '#/components/schemas/MethodEnum'
+          - $ref: '#/components/schemas/PaymentMethodEnum'
           readOnly: true
         total_refund_kobo:
           type: integer
@@ -5668,6 +9722,27 @@ components:
       - return_to_stock
       - sale_line
       - variant
+    ReportJsonResponse:
+      type: object
+      properties:
+        report_type:
+          type: string
+        headers:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items: {}
+        summary:
+          $ref: '#/components/schemas/PeriodMetrics'
+      required:
+      - headers
+      - report_type
+      - rows
+      - summary
     ResolveConflictRequest:
       type: object
       properties:
@@ -5691,6 +9766,14 @@ components:
         * `cashier` - Cashier
         * `farm_staff` - Farm Staff
         * `customer` - Customer
+    ShiftStatusEnum:
+      enum:
+      - open
+      - closed
+      type: string
+      description: |-
+        * `open` - Open
+        * `closed` - Closed
     StaffUserCreate:
       type: object
       properties:
@@ -6326,6 +10409,41 @@ components:
       - provisioning_uri
       - qr_code_data_uri
       - secret
+    UnitBreakdown:
+      type: object
+      properties:
+        business_unit_id:
+          type: string
+          format: uuid
+        business_unit_name:
+          type: string
+        orders_count:
+          type: integer
+        revenue_kobo:
+          type: integer
+        refunds_kobo:
+          type: integer
+        cogs_kobo:
+          type: integer
+        gross_profit_kobo:
+          type: integer
+        expenses_kobo:
+          type: integer
+        inventory_losses_kobo:
+          type: integer
+        net_profit_kobo:
+          type: integer
+      required:
+      - business_unit_id
+      - business_unit_name
+      - cogs_kobo
+      - expenses_kobo
+      - gross_profit_kobo
+      - inventory_losses_kobo
+      - net_profit_kobo
+      - orders_count
+      - refunds_kobo
+      - revenue_kobo
     UnitMembership:
       type: object
       properties:
