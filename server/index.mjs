@@ -15,6 +15,7 @@ if (apiInternalUrl) {
     createProxyMiddleware({
       target: apiInternalUrl,
       changeOrigin: true,
+      cookieDomainRewrite: "",
       pathRewrite: (path) => `/api${path}`,
     }),
   );
