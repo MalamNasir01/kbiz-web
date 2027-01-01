@@ -1026,6 +1026,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * @description Save a batch of offline sales, each on its own: a sale the server cannot accept is
+         *     listed in `rejected` with the reason, and never stops the sales queued behind it.
+         */
         post: operations["pos_sync_create"];
         delete?: never;
         options?: never;
@@ -3124,6 +3128,7 @@ export interface components {
             tax_label: string;
             units: components["schemas"]["PosBootstrapUnit"][];
             devices: components["schemas"]["PosDevice"][];
+            open_shifts: components["schemas"]["PosShift"][];
             catalog: components["schemas"]["ProductVariantNoCost"][];
         };
         PosBootstrapUnit: {
@@ -3172,6 +3177,11 @@ export interface components {
             shift?: string | null;
             label?: string;
             items_json?: unknown;
+        };
+        /** @description A sale in the batch that was not saved. The others in the batch still are. */
+        PosRejectedSale: {
+            client_uuid: string;
+            detail: string;
         };
         PosSaleItemRequestRequest: {
             /** Format: uuid */
@@ -3258,6 +3268,7 @@ export interface components {
             /** Format: date-time */
             synced_at: string;
             results: components["schemas"]["PosSaleResponse"][];
+            rejected: components["schemas"]["PosRejectedSale"][];
         };
         /**
          * @description * `retail` - Retail
