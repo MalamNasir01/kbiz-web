@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/product.$slug";
 import { createApiClient } from "~/api/client";
+import { ProductPicture } from "~/components/ProductPicture";
 import { SiteLayout } from "~/components/SiteLayout";
 import { StockBadge } from "~/components/StockBadge";
 import { useCart } from "~/lib/cart";
@@ -45,6 +46,14 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
   const minWs = variant ? Number.parseFloat(variant.min_wholesale_qty) : 1;
   const isWholesale = qty >= minWs;
 
+  const picture = {
+    name: product.name,
+    category: product.category_name,
+    unit: product.business_unit_name,
+    colour: product.colour,
+    imageUrl: variant?.image_url || product.image_url,
+  };
+
   const jsonLd = variant
     ? {
         "@context": "https://schema.org",
@@ -77,6 +86,7 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
         retailPriceKobo: variant.retail_price_kobo,
         wholesalePriceKobo: variant.wholesale_price_kobo,
         minWholesaleQty: minWs,
+        picture,
       },
       qty,
     );
@@ -97,7 +107,13 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
           <Link to="/shop">← Back to Shop</Link>
         </p>
 
-        <article className={sf.panel}>
+        <article className={`${sf.panel} ${sf.productLayout}`}>
+          <ProductPicture
+            className={sf.productPicture}
+            eager
+            product={picture}
+          />
+          <div>
           <span className={sf.muted}>
             {product.business_unit_name} · {product.category_name}
             {product.brand_name ? ` · ${product.brand_name}` : ""}
@@ -143,7 +159,7 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
               </div>
               <p className={sf.wholesaleHint}>
                 Wholesale price: {formatNairaFromKobo(variant.wholesale_price_kobo)} when ordering{" "}
-                {minWs}+ {variant.uom_code}
+                {minWs} or more
               </p>
 
               <div
@@ -184,6 +200,7 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
               )}
             </>
           )}
+          </div>
         </article>
       </div>
     </SiteLayout>

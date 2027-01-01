@@ -1,10 +1,10 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { createApiClient } from "~/api/client";
+import { ProductCard } from "~/components/ProductCard";
 import { SiteLayout } from "~/components/SiteLayout";
-import { StockBadge } from "~/components/StockBadge";
-import { formatNairaFromKobo } from "~/lib/money";
-import heroStyles from "./home.module.css";
+import { unitImageUrl } from "~/lib/productImage";
+import home from "./home.module.css";
 import sf from "~/styles/storefront.module.css";
 
 export async function loader() {
@@ -15,10 +15,19 @@ export async function loader() {
       api.GET("/api/v1/storefront/units/"),
       api.GET("/api/v1/storefront/products/"),
     ]);
+    // Only open a door to a shop that has something on its shelves
+    const units = await Promise.all(
+      (unitsRes.data ?? []).map(async (unit) => {
+        const res = await api.GET("/api/v1/storefront/products/", {
+          params: { query: { business_unit: unit.slug, page_size: 1 } },
+        });
+        return { ...unit, hasProducts: res.data ? res.data.count > 0 : true };
+      }),
+    );
     return {
       businessName: configRes.data?.business_name ?? "Kwargana Biz Enterprise",
-      units: unitsRes.data ?? [],
-      featured: (productsRes.data?.results ?? []).slice(0, 6),
+      units: units.filter((unit) => unit.hasProducts),
+      featured: (productsRes.data?.results ?? []).slice(0, 8),
     };
   } catch {
     return {
@@ -29,76 +38,66 @@ export async function loader() {
   }
 }
 
+const DOOR_COLOURS = [home.doorRust, home.doorGreen, home.doorOchre];
+
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <SiteLayout businessName={loaderData.businessName}>
-      <section className={heroStyles.hero}>
-        <div className={heroStyles.heroInner}>
-          <h1 className={heroStyles.title}>
-            Sealed Architectural Paints &amp; Fresh Farm Produce
-          </h1>
-          <p className={heroStyles.subtitle}>
-            Shop directly from {loaderData.businessName}. Browse live stock across our Paint Shop,
-            Poultry, and Crop Farm, unlock wholesale discounts automatically, and finish your order
-            smoothly on WhatsApp.
+      <section className={home.hero}>
+        <div className={home.heroInner}>
+          <h1 className={home.title}>Paint for your walls. Food from our farm.</h1>
+          <p className={home.subtitle}>
+            Sealed paints, fresh eggs and farm produce, with lower prices when you buy more. Order
+            here and finish on WhatsApp.
           </p>
-          <div style={{ marginTop: "1.5rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          <div className={home.actions}>
             <Link to="/shop" className={sf.primaryBtn}>
-              Browse All Products
+              Start shopping
             </Link>
             <Link to="/track-order" className={sf.secondaryBtn}>
-              Track an Order
+              Track an order
             </Link>
           </div>
         </div>
+        <img
+          className={home.heroPicture}
+          src="/images/web/hero-home.svg"
+          alt="Paint tins, fresh eggs and a basket of farm produce in front of green fields"
+          width={1600}
+          height={900}
+        />
       </section>
 
-      <section className={sf.container}>
-        <h2 className={sf.pageTitle}>Shop by Business</h2>
-        <div className={heroStyles.grid}>
-          {loaderData.units.map((unit) => (
-            <article key={unit.id} className={heroStyles.card}>
-              <h3>{unit.name}</h3>
-              <p>{unit.description || "Explore products from this unit."}</p>
-              <div style={{ marginTop: "1rem" }}>
-                <Link to={`/shop?business_unit=${encodeURIComponent(unit.slug ?? "")}`}>
-                  Shop {unit.name} →
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      {loaderData.units.length > 0 && (
+        <section className={sf.container} aria-labelledby="shops-title">
+          <h2 id="shops-title" className={sf.pageTitle}>
+            What do you need today?
+          </h2>
+          <div className={home.doors}>
+            {loaderData.units.map((unit, index) => (
+              <Link
+                key={unit.id}
+                to={`/shop?business_unit=${encodeURIComponent(unit.slug ?? "")}`}
+                className={`${home.door} ${DOOR_COLOURS[index % DOOR_COLOURS.length]}`}
+              >
+                <img src={unitImageUrl(unit.slug || unit.name)} alt="" width={800} height={600} />
+                <span className={home.doorName}>{unit.name}</span>
+                {unit.description && <span className={home.doorText}>{unit.description}</span>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {loaderData.featured.length > 0 && (
-        <section className={sf.container}>
-          <h2 className={sf.pageTitle}>Featured Products</h2>
+        <section className={sf.container} aria-labelledby="products-title">
+          <h2 id="products-title" className={sf.pageTitle}>
+            From our shelves
+          </h2>
           <div className={sf.productGrid}>
-            {loaderData.featured.map((prod) => {
-              const first = prod.variants[0];
-              return (
-                <article key={prod.id} className={sf.card}>
-                  <span className={sf.muted}>{prod.business_unit_name}</span>
-                  <h3 className={sf.cardTitle}>
-                    <Link to={`/product/${prod.slug}`}>{prod.name}</Link>
-                  </h3>
-                  {first && (
-                    <>
-                      <div className={sf.price}>
-                        {formatNairaFromKobo(first.retail_price_kobo)}
-                      </div>
-                      <div className={sf.wholesaleHint}>
-                        Wholesale: {formatNairaFromKobo(first.wholesale_price_kobo)} (min{" "}
-                        {first.min_wholesale_qty})
-                      </div>
-                      <div>
-                        <StockBadge state={first.stock_state} />
-                      </div>
-                    </>
-                  )}
-                </article>
-              );
-            })}
+            {loaderData.featured.map((product) => (
+              <ProductCard key={product.id} product={product} headingLevel={3} />
+            ))}
           </div>
         </section>
       )}

@@ -39,6 +39,9 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
@@ -90,7 +93,6 @@
 }
 
 .footer {
-  margin-top: var(--space-12);
   background: var(--color-ink);
   color: #e7e5e4;
   padding: var(--space-8) var(--space-4);
@@ -127,4 +129,43 @@
 
 .footer a:hover {
   text-decoration: underline;
+}
+
+.bottomBar {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .nav {
+    display: none;
+  }
+
+  .footer {
+    padding-bottom: calc(var(--space-12) + 56px);
+  }
+
+  .bottomBar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .bottomLink {
+    display: grid;
+    place-items: center;
+    min-height: 56px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .bottomLinkActive {
+    color: var(--color-primary);
+    box-shadow: inset 0 3px 0 var(--color-primary);
+  }
 }

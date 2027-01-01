@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import { useCart } from "~/lib/cart";
 import styles from "./SiteLayout.module.css";
 
@@ -20,6 +20,7 @@ export function SiteLayout({
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link to="/" className={styles.brand}>
+            <img src="/images/brand/app-icon.svg" alt="" width={40} height={40} />
             {businessName}
           </Link>
           <nav className={styles.nav} aria-label="Main navigation">
@@ -90,6 +91,26 @@ export function SiteLayout({
           </div>
         </div>
       </footer>
+
+      <nav className={styles.bottomBar} aria-label="Quick links">
+        {[
+          ["/", "Home"],
+          ["/shop", "Shop"],
+          ["/track-order", "Track"],
+          ["/cart", totalCount > 0 ? `Cart (${totalCount})` : "Cart"],
+        ].map(([to, label]) => (
+          <NavLink
+            key={to}
+            to={to}
+            end
+            className={({ isActive }) =>
+              `${styles.bottomLink} ${isActive ? styles.bottomLinkActive : ""}`
+            }
+          >
+            {label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

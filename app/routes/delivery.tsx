@@ -23,6 +23,7 @@ export default function DeliveryPage({ loaderData }: Route.ComponentProps) {
     <SiteLayout>
       <div className={sf.container}>
         <article className={sf.panel}>
+          <img className={sf.banner} src="/images/web/delivery.svg" alt="" width={1200} height={600} />
           <h1 className={sf.pageTitle}>Delivery Areas &amp; Fees</h1>
           <p>
             If your delivery area is listed below, the delivery fee is added automatically at

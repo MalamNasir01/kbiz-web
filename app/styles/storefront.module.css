@@ -46,11 +46,13 @@
 
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: var(--space-4);
 }
 
 .card {
+  position: relative;
+  overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -186,4 +188,110 @@
   border-radius: var(--radius-md);
   padding: var(--space-6);
   margin-bottom: var(--space-6);
+}
+
+.cardPicture {
+  display: block;
+  width: calc(100% + 2 * var(--space-4));
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-2);
+}
+
+/* The whole card is clickable, while the link text stays the product name */
+.cardTitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card:focus-within,
+.card:hover {
+  border-color: var(--color-primary);
+}
+
+.from {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.productLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.productPicture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto var(--space-4);
+}
+
+.banner {
+  display: block;
+  width: 100%;
+  height: clamp(160px, 28vw, 320px);
+  object-fit: cover;
+  object-position: 50% 80%;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-6);
+}
+
+.centered {
+  text-align: center;
+}
+
+.cartItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.cartPicture {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 720px) {
+  .filterBar .field {
+    flex-basis: 125px;
+    min-width: 0;
+  }
+
+  .filterBar .field input,
+  .filterBar .field select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filterBar .field:first-child,
+  .filterBar .primaryBtn {
+    flex: 1 1 100%;
+  }
+
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .productLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
 }

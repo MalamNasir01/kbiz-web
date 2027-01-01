@@ -27,6 +27,7 @@ export default function OrderConfirmedPage() {
     <SiteLayout>
       <div className={sf.container}>
         <div className={sf.panel}>
+          <img className={sf.scene} src="/images/web/order-confirmed.svg" alt="" width={600} height={440} />
           <h1 className={sf.pageTitle}>Order Saved &amp; Stock Reserved</h1>
           {!checkout ? (
             <>
