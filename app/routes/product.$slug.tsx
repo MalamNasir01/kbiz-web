@@ -21,6 +21,13 @@ export function meta({ data }: Route.MetaArgs) {
         data.product.description ||
         `Buy ${data.product.name} from Kwargana Biz Enterprise (${data.product.business_unit_name}).`,
     },
+    // The picture WhatsApp and Facebook show when someone shares the link
+    ...(data.product.image_url
+      ? [
+          { property: "og:title", content: data.product.name },
+          { property: "og:image", content: data.product.image_url },
+        ]
+      : []),
   ];
 }
 
@@ -61,6 +68,7 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
         name: product.name,
         description: product.description,
         sku: variant.sku,
+        ...(picture.imageUrl ? { image: picture.imageUrl } : {}),
         offers: {
           "@type": "Offer",
           priceCurrency: "NGN",

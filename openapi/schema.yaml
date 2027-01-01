@@ -3865,6 +3865,57 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/products/{id}/photo/:
+    post:
+      operationId: products_photo_create
+      description: Add or replace the product's photo.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductPhotoUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPhoto'
+          description: ''
+    delete:
+      operationId: products_photo_destroy
+      description: Remove the product's photo, so the drawing shows again.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - Catalog
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPhoto'
+          description: ''
   /api/v1/purchases/:
     get:
       operationId: purchases_list
@@ -8992,6 +9043,21 @@ components:
       - name
       - updated_at
       - variants
+    ProductPhoto:
+      type: object
+      properties:
+        image_url:
+          type: string
+      required:
+      - image_url
+    ProductPhotoUploadRequest:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: binary
+      required:
+      - photo
     ProductRequest:
       type: object
       properties:
