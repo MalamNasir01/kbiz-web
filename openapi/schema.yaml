@@ -3242,6 +3242,9 @@ paths:
   /api/v1/pos/sync/:
     post:
       operationId: pos_sync_create
+      description: |-
+        Save a batch of offline sales, each on its own: a sale the server cannot accept is
+        listed in `rejected` with the reason, and never stops the sales queued behind it.
       tags:
       - POS
       requestBody:
@@ -8547,6 +8550,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PosDevice'
+        open_shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosShift'
         catalog:
           type: array
           items:
@@ -8556,6 +8563,7 @@ components:
       - catalog
       - contact_phone
       - devices
+      - open_shifts
       - physical_address
       - tax_enabled
       - tax_label
@@ -8674,6 +8682,18 @@ components:
         items_json: {}
       required:
       - business_unit
+    PosRejectedSale:
+      type: object
+      description: A sale in the batch that was not saved. The others in the batch
+        still are.
+      properties:
+        client_uuid:
+          type: string
+        detail:
+          type: string
+      required:
+      - client_uuid
+      - detail
     PosSaleItemRequestRequest:
       type: object
       properties:
@@ -8880,7 +8900,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PosSaleResponse'
+        rejected:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosRejectedSale'
       required:
+      - rejected
       - results
       - synced_at
     PricingTierEnum:
