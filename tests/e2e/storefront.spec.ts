@@ -26,6 +26,8 @@ test.describe("Storefront End-to-End Flow against Live Backend", () => {
     await page.goto("/shop");
     await expect(page.getByText("Royal Silk Emulsion")).toBeVisible();
     await expect(page.getByText("Farm Fresh Eggs")).toHaveCount(0);
+    // It only shows the paints: nothing to fill in or filter
+    await expect(page.getByRole("main").locator("input, select")).toHaveCount(0);
     await page.getByRole("link", { name: /Royal Silk Emulsion/i }).first().click();
 
     // 4. Product detail page shows JSON-LD structured data, prices & wholesale threshold

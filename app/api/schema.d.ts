@@ -757,6 +757,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/restock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description New goods have arrived: add them to stock and average in what they cost. */
+        post: operations["inventory_restock_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -1179,6 +1196,40 @@ export interface paths {
         post: operations["products_photo_create"];
         /** @description Remove the product's photo, so the drawing shows again. */
         delete: operations["products_photo_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/sizes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add one more size to a product, with its opening stock. */
+        post: operations["products_sizes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/quick-add/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add a product with its sizes, prices and opening stock in one step. */
+        post: operations["products_quick_add_create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2349,6 +2400,46 @@ export interface components {
             qty_delta: string;
             reason: string;
         };
+        /** @description A product with its sizes, prices and opening stock, saved together or not at all. */
+        NewProductRequest: {
+            /** Format: uuid */
+            business_unit: string;
+            /** Format: uuid */
+            category: string;
+            name: string;
+            /** @default  */
+            colour: string;
+            /** @default  */
+            description: string;
+            /** @default true */
+            is_published_online: boolean;
+            /** @default tin */
+            uom_code: string;
+            sizes: components["schemas"]["NewSizeRequest"][];
+        };
+        NewSizeRequest: {
+            /** @default  */
+            size_label: string;
+            /**
+             * Format: decimal
+             * @default 0.000
+             */
+            quantity: string;
+            retail_price_kobo: number;
+            wholesale_price_kobo?: number | null;
+            /**
+             * Format: decimal
+             * @default 1.000
+             */
+            min_wholesale_qty: string;
+            /** @default 0 */
+            buying_cost_kobo: number;
+            /**
+             * Format: decimal
+             * @default 0.000
+             */
+            low_stock_threshold: string;
+        };
         OfflineStockConflict: {
             /** Format: uuid */
             readonly id: string;
@@ -3336,6 +3427,31 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        ProductAdmin: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            business_unit: string;
+            readonly business_unit_name: string;
+            /** Format: uuid */
+            category: string;
+            readonly category_name: string;
+            /** Format: uuid */
+            brand?: string | null;
+            readonly brand_name: string;
+            name: string;
+            slug?: string;
+            description?: string;
+            colour?: string;
+            image_url?: string;
+            is_published_online?: boolean;
+            is_active?: boolean;
+            readonly variants: components["schemas"]["ProductVariantAdmin"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         ProductPhoto: {
             image_url: string;
         };
@@ -3358,6 +3474,51 @@ export interface components {
             is_published_online?: boolean;
             is_active?: boolean;
         };
+        /** @description Owner & Manager serializer including buying_cost_kobo (WAC). */
+        ProductVariantAdmin: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            product: string;
+            readonly product_name: string;
+            readonly category_name: string;
+            readonly colour: string;
+            /** Format: uuid */
+            readonly business_unit: string;
+            sku: string;
+            barcode?: string | null;
+            /** @description Container or pack size, e.g. 1L, 4L, 20L, 1 Crate (30 eggs). */
+            size_label?: string;
+            /** Format: uuid */
+            uom: string;
+            readonly uom_code: string;
+            readonly uom_allow_decimal: boolean;
+            image_url?: string;
+            /** Format: int64 */
+            retail_price_kobo?: number;
+            /** Format: int64 */
+            wholesale_price_kobo?: number;
+            /** Format: decimal */
+            min_wholesale_qty?: string;
+            /** Format: decimal */
+            low_stock_threshold?: string;
+            readonly on_hand_qty: string;
+            readonly reserved_qty: string;
+            readonly available_qty: string;
+            readonly stock_state: string;
+            is_active?: boolean;
+            /**
+             * Format: int64
+             * @description Current weighted average unit cost in integer kobo.
+             */
+            buying_cost_kobo?: number;
+            /** @description Latch preventing duplicate low-stock alerts until stock rises above threshold. */
+            readonly low_stock_alert_active: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         /** @description Safe serializer for Cashiers, Farm Staff, and Storefront — physically omits buying_cost_kobo. */
         ProductVariantNoCost: {
             /** Format: uuid */
@@ -3365,6 +3526,8 @@ export interface components {
             /** Format: uuid */
             product: string;
             readonly product_name: string;
+            readonly category_name: string;
+            readonly colour: string;
             /** Format: uuid */
             readonly business_unit: string;
             sku: string;
@@ -3614,6 +3777,16 @@ export interface components {
         };
         ResolveConflictRequest: {
             resolution_note: string;
+        };
+        RestockRequest: {
+            /** Format: uuid */
+            variant: string;
+            /** Format: decimal */
+            quantity: string;
+            /** @description Leave out to keep the present cost. */
+            unit_cost_kobo?: number | null;
+            /** @default  */
+            note: string;
         };
         /**
          * @description * `owner` - Owner
@@ -6056,6 +6229,31 @@ export interface operations {
             };
         };
     };
+    inventory_restock_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestockRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RestockRequest"];
+                "multipart/form-data": components["schemas"]["RestockRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovementAdmin"];
+                };
+            };
+        };
+    };
     orders_list: {
         parameters: {
             query?: {
@@ -7281,6 +7479,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductPhoto"];
+                };
+            };
+        };
+    };
+    products_sizes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSizeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NewSizeRequest"];
+                "multipart/form-data": components["schemas"]["NewSizeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductAdmin"];
+                };
+            };
+        };
+    };
+    products_quick_add_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NewProductRequest"];
+                "multipart/form-data": components["schemas"]["NewProductRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductAdmin"];
                 };
             };
         };

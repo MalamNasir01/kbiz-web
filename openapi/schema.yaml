@@ -2447,6 +2447,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReconciliationResponse'
           description: ''
+  /api/v1/inventory/restock/:
+    post:
+      operationId: inventory_restock_create
+      description: 'New goods have arrived: add them to stock and average in what
+        they cost.'
+      tags:
+      - Inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestockRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RestockRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RestockRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementAdmin'
+          description: ''
   /api/v1/orders/:
     get:
       operationId: orders_list
@@ -3940,6 +3968,68 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProductPhoto'
+          description: ''
+  /api/v1/products/{id}/sizes/:
+    post:
+      operationId: products_sizes_create
+      description: Add one more size to a product, with its opening stock.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSizeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewSizeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewSizeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductAdmin'
+          description: ''
+  /api/v1/products/quick-add/:
+    post:
+      operationId: products_quick_add_create
+      description: Add a product with its sizes, prices and opening stock in one step.
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewProductRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductAdmin'
           description: ''
   /api/v1/purchases/:
     get:
@@ -5764,7 +5854,6 @@ components:
         slug:
           oneOf:
           - type: string
-            default: ''
             maxLength: 140
             pattern: ^[-a-zA-Z0-9_]+$
           - type: string
@@ -5796,7 +5885,6 @@ components:
         slug:
           oneOf:
           - type: string
-            default: ''
             maxLength: 140
             pattern: ^[-a-zA-Z0-9_]+$
           - type: string
@@ -7057,6 +7145,79 @@ components:
       - qty_delta
       - reason
       - variant
+    NewProductRequest:
+      type: object
+      description: A product with its sizes, prices and opening stock, saved together
+        or not at all.
+      properties:
+        business_unit:
+          type: string
+          format: uuid
+        category:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 180
+        colour:
+          type: string
+          default: ''
+          maxLength: 64
+        description:
+          type: string
+          default: ''
+        is_published_online:
+          type: boolean
+          default: true
+        uom_code:
+          type: string
+          minLength: 1
+          default: tin
+        sizes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewSizeRequest'
+      required:
+      - business_unit
+      - category
+      - name
+      - sizes
+    NewSizeRequest:
+      type: object
+      properties:
+        size_label:
+          type: string
+          default: ''
+          maxLength: 64
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          default: '0.000'
+        retail_price_kobo:
+          type: integer
+          minimum: 1
+        wholesale_price_kobo:
+          type: integer
+          minimum: 1
+          nullable: true
+        min_wholesale_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          default: '1.000'
+        buying_cost_kobo:
+          type: integer
+          minimum: 0
+          default: 0
+        low_stock_threshold:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          default: '0.000'
+      required:
+      - retail_price_kobo
     OfflineStockConflict:
       type: object
       properties:
@@ -7936,7 +8097,6 @@ components:
         slug:
           oneOf:
           - type: string
-            default: ''
             maxLength: 140
             pattern: ^[-a-zA-Z0-9_]+$
           - type: string
@@ -9068,6 +9228,82 @@ components:
       - name
       - updated_at
       - variants
+    ProductAdmin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+        business_unit_name:
+          type: string
+          readOnly: true
+        category:
+          type: string
+          format: uuid
+        category_name:
+          type: string
+          readOnly: true
+        brand:
+          type: string
+          format: uuid
+          nullable: true
+        brand_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 180
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        description:
+          type: string
+        colour:
+          type: string
+          maxLength: 64
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        is_published_online:
+          type: boolean
+        is_active:
+          type: boolean
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantAdmin'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - brand_name
+      - business_unit
+      - business_unit_name
+      - category
+      - category_name
+      - created_at
+      - id
+      - name
+      - updated_at
+      - variants
     ProductPhoto:
       type: object
       properties:
@@ -9127,6 +9363,126 @@ components:
       - business_unit
       - category
       - name
+    ProductVariantAdmin:
+      type: object
+      description: Owner & Manager serializer including buying_cost_kobo (WAC).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        product:
+          type: string
+          format: uuid
+        product_name:
+          type: string
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        colour:
+          type: string
+          readOnly: true
+        business_unit:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          maxLength: 64
+        barcode:
+          type: string
+          nullable: true
+          maxLength: 64
+        size_label:
+          type: string
+          description: Container or pack size, e.g. 1L, 4L, 20L, 1 Crate (30 eggs).
+          maxLength: 64
+        uom:
+          type: string
+          format: uuid
+        uom_code:
+          type: string
+          readOnly: true
+        uom_allow_decimal:
+          type: boolean
+          readOnly: true
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        retail_price_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        wholesale_price_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        min_wholesale_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        low_stock_threshold:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        on_hand_qty:
+          type: string
+          readOnly: true
+        reserved_qty:
+          type: string
+          readOnly: true
+        available_qty:
+          type: string
+          readOnly: true
+        stock_state:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+        buying_cost_kobo:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Current weighted average unit cost in integer kobo.
+        low_stock_alert_active:
+          type: boolean
+          readOnly: true
+          description: Latch preventing duplicate low-stock alerts until stock rises
+            above threshold.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - available_qty
+      - business_unit
+      - category_name
+      - colour
+      - created_at
+      - id
+      - low_stock_alert_active
+      - on_hand_qty
+      - product
+      - product_name
+      - reserved_qty
+      - sku
+      - stock_state
+      - uom
+      - uom_allow_decimal
+      - uom_code
+      - updated_at
     ProductVariantNoCost:
       type: object
       description: Safe serializer for Cashiers, Farm Staff, and Storefront — physically
@@ -9140,6 +9496,12 @@ components:
           type: string
           format: uuid
         product_name:
+          type: string
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        colour:
           type: string
           readOnly: true
         business_unit:
@@ -9208,6 +9570,8 @@ components:
       required:
       - available_qty
       - business_unit
+      - category_name
+      - colour
       - id
       - on_hand_qty
       - product
@@ -9868,6 +10232,28 @@ components:
           maxLength: 500
       required:
       - resolution_note
+    RestockRequest:
+      type: object
+      properties:
+        variant:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        unit_cost_kobo:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Leave out to keep the present cost.
+        note:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - quantity
+      - variant
     RoleEnum:
       enum:
       - owner

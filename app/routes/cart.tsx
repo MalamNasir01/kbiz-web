@@ -51,7 +51,7 @@ export default function CartPage() {
                     <strong>{item.productName}</strong> ({item.sizeLabel || item.sku})
                     <div className={sf.muted}>
                       {formatNairaFromKobo(unitPrice)} each
-                      {remainingForWholesale > 0 ? (
+                      {item.wholesalePriceKobo >= item.retailPriceKobo ? null : remainingForWholesale > 0 ? (
                         <>
                           {" "}
                           · Add {remainingForWholesale} more for wholesale (
