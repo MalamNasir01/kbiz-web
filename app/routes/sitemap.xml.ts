@@ -1,4 +1,5 @@
 import { createApiClient } from "~/api/client";
+import { STORE_UNIT } from "~/lib/store";
 
 export async function loader() {
   const siteUrl = (process.env.SITE_URL || "http://localhost:5173").replace(/\/$/, "");
@@ -16,7 +17,9 @@ export async function loader() {
   const productPaths: string[] = [];
   try {
     const api = createApiClient();
-    const res = await api.GET("/api/v1/storefront/products/");
+    const res = await api.GET("/api/v1/storefront/products/", {
+      params: { query: { business_unit: STORE_UNIT, page_size: 100 } },
+    });
     for (const p of res.data?.results ?? []) {
       productPaths.push(`/product/${p.slug}`);
     }

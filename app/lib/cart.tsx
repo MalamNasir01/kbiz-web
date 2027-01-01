@@ -25,7 +25,8 @@ interface CartContextValue {
   clearCart: () => void;
 }
 
-const STORAGE_KEY = "kbiz_cart_v1";
+// New name when the site became paint only, so an old cart cannot hold other goods
+const STORAGE_KEY = "kbiz_cart_paint_v1";
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function effectiveUnitPriceKobo(item: CartItem): number {

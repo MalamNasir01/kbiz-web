@@ -13,7 +13,7 @@ export default function ReturnsPage() {
           <h1 className={sf.pageTitle}>Returns &amp; Refunds Policy</h1>
           <p>
             Unopened, factory-sealed paint containers may be inspected and returned in line with our
-            store policy. Perishable farm and poultry items must be inspected at delivery.
+            store policy.
           </p>
           <p className={sf.muted}>
             [PLACEHOLDER: EXACT RETURN WINDOW IN DAYS AND REFUND TIMELINE APPROVED BY OWNER]

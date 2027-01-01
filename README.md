@@ -1,6 +1,6 @@
 # Kwargana Biz Enterprise — Public Storefront (`kbiz-web`)
 
-Mobile-first, server-rendered (SSR) React storefront for Kwargana Biz Enterprise. Supports browsing paint and farm products by business unit, category, colour, size, and brand, guest checkout with Nigerian phone normalization, WhatsApp click-to-chat confirmation (without leaking delivery addresses), and order status tracking.
+Mobile-first, server-rendered (SSR) React storefront for Kwargana Biz Enterprise. Sells for the Paint Shop only (`app/lib/store.ts`); the backend and admin still run every business unit. Supports browsing by colour and size, guest checkout with Nigerian phone normalization, WhatsApp click-to-chat confirmation (without leaking delivery addresses), and order status tracking.
 
 - **Backend repository:** https://github.com/MalamNasir01/kbiz-Backend
 - **Admin + POS repository:** https://github.com/MalamNasir01/kbiz-admin

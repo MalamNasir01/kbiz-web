@@ -14,14 +14,18 @@ test.describe("Storefront End-to-End Flow against Live Backend", () => {
     expect(badCors.ok()).toBeTruthy();
     expect(badCors.headers()["access-control-allow-origin"]).toBeUndefined();
 
-    // 2. Home page SSR renders business units
+    // 2. Paint only: farm goods stay in the API but never show on this site
+    const all = await (await request.get(`${API_URL}/api/v1/storefront/products/`)).json();
+    expect(all.results.map((p: { slug: string }) => p.slug)).toContain("farm-fresh-eggs");
+    expect((await request.get("/product/farm-fresh-eggs")).status()).toBe(404);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("body")).toContainText("Paint Shop");
+    await expect(page.locator("body")).not.toContainText(/egg|poultry|farm|crop/i);
 
     // 3. Shop page loads seeded product from live API
     await page.goto("/shop");
     await expect(page.getByText("Royal Silk Emulsion")).toBeVisible();
+    await expect(page.getByText("Farm Fresh Eggs")).toHaveCount(0);
     await page.getByRole("link", { name: /Royal Silk Emulsion/i }).first().click();
 
     // 4. Product detail page shows JSON-LD structured data, prices & wholesale threshold

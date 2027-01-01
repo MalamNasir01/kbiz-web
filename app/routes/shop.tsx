@@ -3,45 +3,33 @@ import type { Route } from "./+types/shop";
 import { createApiClient } from "~/api/client";
 import { ProductCard } from "~/components/ProductCard";
 import { SiteLayout } from "~/components/SiteLayout";
+import { STORE_UNIT } from "~/lib/store";
 import sf from "~/styles/storefront.module.css";
 
 export function meta() {
   return [
-    { title: "Shop — Kwargana Biz Enterprise" },
+    { title: "Shop Paint — Kwargana Biz Enterprise" },
     {
       name: "description",
-      content: "Browse sealed paint containers, fresh eggs, and farm produce with live stock status.",
+      content: "Browse sealed paints and painting tools by colour and size, with live stock status.",
     },
   ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  const business_unit = url.searchParams.get("business_unit") || undefined;
   const search = url.searchParams.get("search") || undefined;
   const colour = url.searchParams.get("colour") || undefined;
   const size = url.searchParams.get("size") || undefined;
   const ordering = url.searchParams.get("ordering") || undefined;
 
   const api = createApiClient();
-  const [unitsRes, productsRes] = await Promise.all([
-    api.GET("/api/v1/storefront/units/"),
-    api.GET("/api/v1/storefront/products/", {
-      params: {
-        query: {
-          search,
-          ordering,
-          business_unit,
-          colour,
-          size,
-        },
-      },
-    }),
-  ]);
-  return {
-    units: unitsRes.data ?? [],
-    products: productsRes.data?.results ?? [],
-  };
+  const res = await api.GET("/api/v1/storefront/products/", {
+    params: {
+      query: { search, ordering, business_unit: STORE_UNIT, colour, size, page_size: 100 },
+    },
+  });
+  return { products: res.data?.results ?? [] };
 }
 
 export default function Shop({ loaderData }: Route.ComponentProps) {
@@ -50,7 +38,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
   return (
     <SiteLayout>
       <div className={sf.container}>
-        <h1 className={sf.pageTitle}>Shop Products</h1>
+        <h1 className={sf.pageTitle}>Shop Paint</h1>
 
         <Form method="get" className={sf.filterBar}>
           <div className={sf.field}>
@@ -60,23 +48,8 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
               name="search"
               type="search"
               defaultValue={params.get("search") ?? ""}
-              placeholder="Paint, eggs, SKU..."
+              placeholder="Emulsion, gloss, roller..."
             />
-          </div>
-          <div className={sf.field}>
-            <label htmlFor="f-unit">Shop</label>
-            <select
-              id="f-unit"
-              name="business_unit"
-              defaultValue={params.get("business_unit") ?? ""}
-            >
-              <option value="">All shops</option>
-              {loaderData.units.map((u) => (
-                <option key={u.id} value={u.slug}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
           </div>
           <div className={sf.field}>
             <label htmlFor="f-colour">Colour</label>

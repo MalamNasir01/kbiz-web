@@ -7,6 +7,7 @@ import { SiteLayout } from "~/components/SiteLayout";
 import { StockBadge } from "~/components/StockBadge";
 import { useCart } from "~/lib/cart";
 import { formatNairaFromKobo } from "~/lib/money";
+import { STORE_UNIT } from "~/lib/store";
 import sf from "~/styles/storefront.module.css";
 
 export function meta({ data }: Route.MetaArgs) {
@@ -19,7 +20,7 @@ export function meta({ data }: Route.MetaArgs) {
       name: "description",
       content:
         data.product.description ||
-        `Buy ${data.product.name} from Kwargana Biz Enterprise (${data.product.business_unit_name}).`,
+        `Buy ${data.product.name} from Kwargana Biz Enterprise.`,
     },
     // The picture WhatsApp and Facebook show when someone shares the link
     ...(data.product.image_url
@@ -36,7 +37,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   const res = await api.GET("/api/v1/storefront/products/{slug}/", {
     params: { path: { slug: params.slug } },
   });
-  if (res.error || !res.data) {
+  if (res.error || !res.data || res.data.business_unit_slug !== STORE_UNIT) {
     throw new Response("Product not found", { status: 404 });
   }
   return { product: res.data };
@@ -123,7 +124,7 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
           />
           <div>
           <span className={sf.muted}>
-            {product.business_unit_name} · {product.category_name}
+            {product.category_name}
             {product.brand_name ? ` · ${product.brand_name}` : ""}
           </span>
           <h1 className={sf.pageTitle}>{product.name}</h1>

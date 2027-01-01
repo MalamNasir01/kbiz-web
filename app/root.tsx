@@ -13,11 +13,11 @@ import "./styles/global.css";
 
 export function meta() {
   return [
-    { title: "Kwargana Biz Enterprise — Quality Paints & Farm Produce" },
+    { title: "Kwargana Biz Enterprise — Quality Paints in Nigeria" },
     {
       name: "description",
       content:
-        "Order sealed paints, fresh poultry eggs, and farm produce from Kwargana Biz Enterprise with delivery across Nigeria.",
+        "Order sealed paints and painting tools from Kwargana Biz Enterprise, with delivery across Nigeria.",
     },
   ];
 }
