@@ -2108,6 +2108,31 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/expenses/{id}/receipt/:
+    get:
+      operationId: expenses_receipt_retrieve
+      description: Send the receipt picture to an owner, or a manager of that business
+        unit.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this expense.
+        required: true
+      tags:
+      - Finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/inventory/adjustments/:
     post:
       operationId: inventory_adjustments_create
