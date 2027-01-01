@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { ProductPicture } from "~/components/ProductPicture";
 import { SiteLayout } from "~/components/SiteLayout";
 import { effectiveUnitPriceKobo, useCart } from "~/lib/cart";
 import { formatNairaFromKobo } from "~/lib/money";
@@ -17,7 +18,8 @@ export default function CartPage() {
       <div className={sf.container}>
         <h1 className={sf.pageTitle}>Your Cart</h1>
         {items.length === 0 ? (
-          <div className={sf.panel}>
+          <div className={`${sf.panel} ${sf.centered}`}>
+            <img className={sf.scene} src="/images/web/empty-cart.svg" alt="" width={600} height={440} />
             <p className={sf.muted}>Your cart is currently empty.</p>
             <div style={{ marginTop: "1rem" }}>
               <Link to="/shop" className={sf.primaryBtn}>
@@ -43,7 +45,9 @@ export default function CartPage() {
                     borderBottom: "1px solid var(--color-border)",
                   }}
                 >
-                  <div>
+                  <div className={sf.cartItem}>
+                    <ProductPicture className={sf.cartPicture} product={item.picture ?? { name: item.productName }} />
+                    <div>
                     <strong>{item.productName}</strong> ({item.sizeLabel || item.sku})
                     <div className={sf.muted}>
                       {formatNairaFromKobo(unitPrice)} each
@@ -56,6 +60,7 @@ export default function CartPage() {
                       ) : (
                         <> · Wholesale price applied</>
                       )}
+                    </div>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>

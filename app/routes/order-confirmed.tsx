@@ -27,6 +27,7 @@ export default function OrderConfirmedPage() {
     <SiteLayout>
       <div className={sf.container}>
         <div className={sf.panel}>
+          <img className={sf.scene} src="/images/web/order-confirmed.svg" alt="" width={600} height={440} />
           <h1 className={sf.pageTitle}>Order Saved &amp; Stock Reserved</h1>
           {!checkout ? (
             <>
@@ -81,6 +82,9 @@ export default function OrderConfirmedPage() {
                     Delivery fee:{" "}
                     {order.delivery_fee_kobo == null
                       ? "Delivery fee to be confirmed"
+                      : order.delivery_fee_kobo === 0 &&
+                          checkout.orders.some((other) => other.delivery_fee_kobo !== 0)
+                        ? "Included with your other order"
                       : formatNairaFromKobo(order.delivery_fee_kobo)}
                   </p>
                   <p>

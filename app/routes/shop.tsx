@@ -1,9 +1,8 @@
-import { Form, Link, useSearchParams } from "react-router";
+import { Form, useSearchParams } from "react-router";
 import type { Route } from "./+types/shop";
 import { createApiClient } from "~/api/client";
+import { ProductCard } from "~/components/ProductCard";
 import { SiteLayout } from "~/components/SiteLayout";
-import { StockBadge } from "~/components/StockBadge";
-import { formatNairaFromKobo } from "~/lib/money";
 import sf from "~/styles/storefront.module.css";
 
 export function meta() {
@@ -65,13 +64,13 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
             />
           </div>
           <div className={sf.field}>
-            <label htmlFor="f-unit">Business Unit</label>
+            <label htmlFor="f-unit">Shop</label>
             <select
               id="f-unit"
               name="business_unit"
               defaultValue={params.get("business_unit") ?? ""}
             >
-              <option value="">All businesses</option>
+              <option value="">All shops</option>
               {loaderData.units.map((u) => (
                 <option key={u.id} value={u.slug}>
                   {u.name}
@@ -112,44 +111,15 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
         </Form>
 
         {loaderData.products.length === 0 ? (
-          <div className={sf.panel}>
+          <div className={`${sf.panel} ${sf.centered}`}>
+            <img className={sf.scene} src="/images/web/no-results.svg" alt="" width={600} height={440} />
             <p className={sf.muted}>No products matched your filters. Try clearing a filter.</p>
           </div>
         ) : (
           <div className={sf.productGrid}>
-            {loaderData.products.map((prod) => {
-              const first = prod.variants[0];
-              return (
-                <article key={prod.id} className={sf.card}>
-                  <span className={sf.muted}>
-                    {prod.business_unit_name} · {prod.category_name}
-                  </span>
-                  <h2 className={sf.cardTitle}>
-                    <Link to={`/product/${prod.slug}`}>{prod.name}</Link>
-                  </h2>
-                  {prod.colour && <p className={sf.muted}>Colour: {prod.colour}</p>}
-                  {first && (
-                    <>
-                      <div className={sf.price}>
-                        {formatNairaFromKobo(first.retail_price_kobo)}
-                      </div>
-                      <div className={sf.wholesaleHint}>
-                        Wholesale {formatNairaFromKobo(first.wholesale_price_kobo)} from{" "}
-                        {first.min_wholesale_qty} {first.uom_code}
-                      </div>
-                      <div>
-                        <StockBadge state={first.stock_state} />
-                      </div>
-                    </>
-                  )}
-                  <div style={{ marginTop: "auto", paddingTop: "0.5rem" }}>
-                    <Link to={`/product/${prod.slug}`} className={sf.secondaryBtn}>
-                      Select Size &amp; Order
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
+            {loaderData.products.map((prod) => (
+              <ProductCard key={prod.id} product={prod} />
+            ))}
           </div>
         )}
       </div>

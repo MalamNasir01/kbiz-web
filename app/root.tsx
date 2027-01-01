@@ -8,6 +8,7 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import { CartProvider } from "./lib/cart";
+import "@fontsource-variable/figtree/wght.css";
 import "./styles/global.css";
 
 export function meta() {
@@ -27,6 +28,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#fbd9a0" />
+        <link rel="icon" type="image/svg+xml" href="/images/brand/app-icon.svg" />
         <Meta />
         <Links />
       </head>

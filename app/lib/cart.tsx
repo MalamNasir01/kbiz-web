@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import type { PicturedProduct } from "./productImage";
 
 export interface CartItem {
   variantId: string;
@@ -10,6 +11,8 @@ export interface CartItem {
   retailPriceKobo: number;
   wholesalePriceKobo: number;
   minWholesaleQty: number;
+  /** Missing on carts saved before pictures were added. */
+  picture?: PicturedProduct;
   qty: number;
 }
 

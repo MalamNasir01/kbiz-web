@@ -612,6 +612,23 @@ export interface paths {
         patch: operations["expenses_partial_update"];
         trace?: never;
     };
+    "/api/v1/expenses/{id}/receipt/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Send the receipt picture to an owner, or a manager of that business unit. */
+        get: operations["expenses_receipt_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/adjustments/": {
         parameters: {
             query?: never;
@@ -1026,6 +1043,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * @description Save a batch of offline sales, each on its own: a sale the server cannot accept is
+         *     listed in `rejected` with the reason, and never stops the sales queued behind it.
+         */
         post: operations["pos_sync_create"];
         delete?: never;
         options?: never;
@@ -1143,6 +1164,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["products_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/products/{id}/photo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add or replace the product's photo. */
+        post: operations["products_photo_create"];
+        /** @description Remove the product's photo, so the drawing shows again. */
+        delete: operations["products_photo_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/purchases/": {
@@ -3124,6 +3163,7 @@ export interface components {
             tax_label: string;
             units: components["schemas"]["PosBootstrapUnit"][];
             devices: components["schemas"]["PosDevice"][];
+            open_shifts: components["schemas"]["PosShift"][];
             catalog: components["schemas"]["ProductVariantNoCost"][];
         };
         PosBootstrapUnit: {
@@ -3172,6 +3212,11 @@ export interface components {
             shift?: string | null;
             label?: string;
             items_json?: unknown;
+        };
+        /** @description A sale in the batch that was not saved. The others in the batch still are. */
+        PosRejectedSale: {
+            client_uuid: string;
+            detail: string;
         };
         PosSaleItemRequestRequest: {
             /** Format: uuid */
@@ -3258,6 +3303,7 @@ export interface components {
             /** Format: date-time */
             synced_at: string;
             results: components["schemas"]["PosSaleResponse"][];
+            rejected: components["schemas"]["PosRejectedSale"][];
         };
         /**
          * @description * `retail` - Retail
@@ -3289,6 +3335,13 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        ProductPhoto: {
+            image_url: string;
+        };
+        ProductPhotoUploadRequest: {
+            /** Format: binary */
+            photo: string;
         };
         ProductRequest: {
             /** Format: uuid */
@@ -5755,6 +5808,28 @@ export interface operations {
             };
         };
     };
+    expenses_receipt_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this expense. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+        };
+    };
     inventory_adjustments_create: {
         parameters: {
             query?: never;
@@ -7158,6 +7233,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    products_photo_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProductPhotoUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPhoto"];
+                };
+            };
+        };
+    };
+    products_photo_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPhoto"];
                 };
             };
         };

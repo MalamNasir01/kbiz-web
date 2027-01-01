@@ -7,6 +7,7 @@
   --color-secondary-hover: #174024;
   --color-secondary-soft: #e7f2eb;
   --color-accent: #c7831d;
+  --color-sky: #fbd9a0;
 
   --color-bg: #f8f5f0;
   --color-surface: #ffffff;
@@ -22,8 +23,8 @@
   --color-danger: #b42318;
 
   /* Typography */
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Spacing & Radii */
