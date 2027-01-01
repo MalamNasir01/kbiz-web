@@ -10,7 +10,8 @@ type Product = components["schemas"]["StorefrontProduct"];
 
 export function ProductCard({ product, headingLevel = 2 }: { product: Product; headingLevel?: 2 | 3 }) {
   const Heading = `h${headingLevel}` as const;
-  const first = product.variants[0];
+  // Show one size throughout, so the price and the wholesale price belong together
+  const first = [...product.variants].sort((a, b) => a.retail_price_kobo - b.retail_price_kobo)[0];
   return (
     <article className={sf.card}>
       <ProductPicture
@@ -31,9 +32,7 @@ export function ProductCard({ product, headingLevel = 2 }: { product: Product; h
         <>
           <div className={sf.price}>
             {product.variants.length > 1 && <span className={sf.from}>From </span>}
-            {formatNairaFromKobo(
-              Math.min(...product.variants.map((v) => v.retail_price_kobo)),
-            )}
+            {formatNairaFromKobo(first.retail_price_kobo)}
           </div>
           <div className={sf.wholesaleHint}>
             {formatNairaFromKobo(first.wholesale_price_kobo)} each when you buy{" "}

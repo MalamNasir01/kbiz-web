@@ -55,13 +55,3 @@ export function illustrationKey(product: PicturedProduct): string {
 export function illustrationUrl(product: PicturedProduct): string {
   return `/images/products/${illustrationKey(product)}.svg`;
 }
-
-export function unitImageUrl(slugOrName: string): string {
-  const unit = slugOrName.toLowerCase();
-  let key = "new-business";
-  if (/paint/.test(unit)) key = "paint-shop";
-  else if (/poultry|egg|chicken/.test(unit)) key = "poultry";
-  else if (/fish/.test(unit)) key = "fish-farm";
-  else if (/crop|farm|produce/.test(unit)) key = "crop-farm";
-  return `/images/web/unit-${key}.svg`;
-}

@@ -13,8 +13,7 @@ export default function AboutPage() {
           <h1 className={sf.pageTitle}>About Kwargana Biz Enterprise</h1>
           <p>
             Kwargana Biz Enterprise operates across Nigeria, supplying sealed architectural paints
-            alongside fresh poultry products and crop farm harvests directly to households,
-            contractors, and wholesale buyers.
+            directly to households, contractors, and wholesale buyers.
           </p>
           <p className={sf.muted}>
             [PLACEHOLDER: OWNER STORY, YEAR FOUNDED, AND COMPANY REGISTRATION DETAILS]

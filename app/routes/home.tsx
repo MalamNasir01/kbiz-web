@@ -3,56 +3,45 @@ import type { Route } from "./+types/home";
 import { createApiClient } from "~/api/client";
 import { ProductCard } from "~/components/ProductCard";
 import { SiteLayout } from "~/components/SiteLayout";
-import { unitImageUrl } from "~/lib/productImage";
+import { illustrationUrl } from "~/lib/productImage";
+import { STORE_UNIT } from "~/lib/store";
 import home from "./home.module.css";
 import sf from "~/styles/storefront.module.css";
 
 export async function loader() {
   const api = createApiClient();
   try {
-    const [configRes, unitsRes, productsRes] = await Promise.all([
+    const [configRes, productsRes] = await Promise.all([
       api.GET("/api/v1/storefront/config/"),
-      api.GET("/api/v1/storefront/units/"),
-      api.GET("/api/v1/storefront/products/"),
-    ]);
-    // Only open a door to a shop that has something on its shelves
-    const units = await Promise.all(
-      (unitsRes.data ?? []).map(async (unit) => {
-        const res = await api.GET("/api/v1/storefront/products/", {
-          params: { query: { business_unit: unit.slug, page_size: 1 } },
-        });
-        return { ...unit, hasProducts: res.data ? res.data.count > 0 : true };
+      api.GET("/api/v1/storefront/products/", {
+        params: { query: { business_unit: STORE_UNIT, page_size: 100 } },
       }),
-    );
+    ]);
+    const products = productsRes.data?.results ?? [];
     return {
       businessName: configRes.data?.business_name ?? "Kwargana Biz Enterprise",
-      units: units.filter((unit) => unit.hasProducts),
-      featured: (productsRes.data?.results ?? []).slice(0, 8),
+      // Only colours that are really on the shelves
+      colours: [...new Set(products.map((p) => p.colour).filter(Boolean))].slice(0, 6),
+      featured: products.slice(0, 8),
     };
   } catch {
-    return {
-      businessName: "Kwargana Biz Enterprise",
-      units: [],
-      featured: [],
-    };
+    return { businessName: "Kwargana Biz Enterprise", colours: [], featured: [] };
   }
 }
-
-const DOOR_COLOURS = [home.doorRust, home.doorGreen, home.doorOchre];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <SiteLayout businessName={loaderData.businessName}>
       <section className={home.hero}>
         <div className={home.heroInner}>
-          <h1 className={home.title}>Paint for your walls. Food from our farm.</h1>
+          <h1 className={home.title}>Good paint for every wall.</h1>
           <p className={home.subtitle}>
-            Sealed paints, fresh eggs and farm produce, with lower prices when you buy more. Order
-            here and finish on WhatsApp.
+            Sealed paints and painting tools for homes, shops and building sites. Order here and
+            finish on WhatsApp.
           </p>
           <div className={home.actions}>
             <Link to="/shop" className={sf.primaryBtn}>
-              Start shopping
+              Shop paint
             </Link>
             <Link to="/track-order" className={sf.secondaryBtn}>
               Track an order
@@ -62,27 +51,31 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <img
           className={home.heroPicture}
           src="/images/web/hero-home.svg"
-          alt="Paint tins, fresh eggs and a basket of farm produce in front of green fields"
+          alt="A house being painted, with open paint tins and a brush in front"
           width={1600}
           height={900}
         />
       </section>
 
-      {loaderData.units.length > 0 && (
-        <section className={sf.container} aria-labelledby="shops-title">
-          <h2 id="shops-title" className={sf.pageTitle}>
-            What do you need today?
+      {loaderData.colours.length > 1 && (
+        <section className={sf.container} aria-labelledby="colours-title">
+          <h2 id="colours-title" className={sf.pageTitle}>
+            Pick a colour
           </h2>
-          <div className={home.doors}>
-            {loaderData.units.map((unit, index) => (
+          <div className={home.colours}>
+            {loaderData.colours.map((colour) => (
               <Link
-                key={unit.id}
-                to={`/shop?business_unit=${encodeURIComponent(unit.slug ?? "")}`}
-                className={`${home.door} ${DOOR_COLOURS[index % DOOR_COLOURS.length]}`}
+                key={colour}
+                to={`/shop?colour=${encodeURIComponent(colour)}`}
+                className={home.colour}
               >
-                <img src={unitImageUrl(unit.slug || unit.name)} alt="" width={800} height={600} />
-                <span className={home.doorName}>{unit.name}</span>
-                {unit.description && <span className={home.doorText}>{unit.description}</span>}
+                <img
+                  src={illustrationUrl({ name: "Paint", colour })}
+                  alt=""
+                  width={400}
+                  height={360}
+                />
+                {colour}
               </Link>
             ))}
           </div>
@@ -101,6 +94,22 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         </section>
       )}
+
+      <section className={sf.container} aria-labelledby="bulk-title">
+        <div className={home.bulk}>
+          <img src="/images/web/unit-paint-shop.svg" alt="" width={800} height={600} />
+          <div>
+            <h2 id="bulk-title">Painting a whole building?</h2>
+            <p>
+              Buy more and pay less for each tin. Every product shows its wholesale price and how
+              many you need to get it.
+            </p>
+            <Link to="/shop" className={sf.secondaryBtn}>
+              See prices
+            </Link>
+          </div>
+        </div>
+      </section>
     </SiteLayout>
   );
 }

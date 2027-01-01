@@ -55,14 +55,14 @@ export function SiteLayout({
           <div>
             <h2>{businessName}</h2>
             <p>
-              Sealed paints, poultry products, and farm produce across Nigeria. Currency: NGN (₦).
+              Sealed paints and painting tools across Nigeria. Currency: NGN (₦).
             </p>
           </div>
           <div>
             <h2>Shop &amp; Orders</h2>
             <ul>
               <li>
-                <Link to="/shop">All Products</Link>
+                <Link to="/shop">All Paint</Link>
               </li>
               <li>
                 <Link to="/track-order">Track Your Order</Link>
