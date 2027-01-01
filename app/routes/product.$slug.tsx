@@ -52,7 +52,8 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
 
   const variant = product.variants.find((v) => v.id === selectedId) ?? product.variants[0];
   const minWs = variant ? Number.parseFloat(variant.min_wholesale_qty) : 1;
-  const isWholesale = qty >= minWs;
+  const hasBulkPrice = Boolean(variant && variant.wholesale_price_kobo < variant.retail_price_kobo);
+  const isWholesale = hasBulkPrice && qty >= minWs;
 
   const picture = {
     name: product.name,
@@ -163,13 +164,15 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
                   isWholesale ? variant.wholesale_price_kobo : variant.retail_price_kobo,
                 )}{" "}
                 <span style={{ fontSize: "0.9rem", fontWeight: 500 }}>
-                  ({isWholesale ? "Wholesale price applied" : "Retail price"})
+                  each{isWholesale && ", at the bulk price"}
                 </span>
               </div>
-              <p className={sf.wholesaleHint}>
-                Wholesale price: {formatNairaFromKobo(variant.wholesale_price_kobo)} when ordering{" "}
-                {minWs} or more
-              </p>
+              {hasBulkPrice && (
+                <p className={sf.wholesaleHint}>
+                  Wholesale price: {formatNairaFromKobo(variant.wholesale_price_kobo)} each when you
+                  buy {minWs} or more
+                </p>
+              )}
 
               <div
                 style={{
